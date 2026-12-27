@@ -20,8 +20,9 @@ COPY app/package.json ./app/package.json
 COPY packages/elements-react/package.json ./packages/elements-react/package.json
 COPY packages/nextjs/package.json ./packages/nextjs/package.json
 COPY packages/ory-sdk/package.json ./packages/ory-sdk/package.json
+COPY packages/ssr/package.json ./packages/ssr/package.json
 
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 FROM base AS builder
 
@@ -48,9 +49,13 @@ COPY --from=deps /app/app/node_modules ./app/node_modules
 COPY --from=deps /app/packages/elements-react/node_modules ./packages/elements-react/node_modules
 COPY --from=deps /app/packages/nextjs/node_modules ./packages/nextjs/node_modules
 COPY --from=deps /app/packages/ory-sdk/node_modules ./packages/ory-sdk/node_modules
+COPY --from=deps /app/packages/ssr/node_modules ./packages/ssr/node_modules
 COPY . .
 
-RUN pnpm build
+RUN pnpm --filter @ory/ssr build \
+  && pnpm --filter @ory/elements-react build \
+  && pnpm --filter @ory/nextjs build \
+  && pnpm build
 
 FROM node:24-slim AS runner
 
