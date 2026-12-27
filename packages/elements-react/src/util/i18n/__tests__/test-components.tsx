@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import { UiText } from "@ory/client-fetch"
 import { useIntl } from "react-intl"
 import { uiTextToFormattedMessage } from "../index"

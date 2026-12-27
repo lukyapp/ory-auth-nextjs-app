@@ -1,0 +1,76 @@
+{
+  "targets": {
+    "lint": {
+      "command": "eslint packages/elements-react",
+      "dependsOn": ["build"]
+    },
+    "typecheck": {
+      "command": "tsc -p packages/elements-react",
+      "dependsOn": ["build"]
+    },
+    "check": {
+      "command": "eslint packages/elements-react",
+      "dependsOn": ["lint", "typecheck"]
+    },
+    "dev": {
+      "command": "tsdown --config-loader tsx --watch",
+      "options": {
+        "cwd": "packages/elements-react"
+      }
+    },
+    "build": {
+      "command": "pnpm run build",
+      "options": {
+        "cwd": "packages/elements-react"
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "dependsOn": ["build"],
+      "options": {
+        "jestConfig": "packages/elements-react/jest.config.ts",
+        "coverage": true,
+        "coverageReporters": ["text", "cobertura", "lcovonly"]
+      }
+    },
+    "test-refresh": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "packages/elements-react/jest.config.ts",
+        "coverage": true,
+        "coverageReporters": ["text", "cobertura"],
+        "updateSnapshot": true
+      }
+    },
+    "slot-map": {
+      "command": "tsx packages/elements-react/scripts/generate-slot-map.ts"
+    },
+    "compatibility": {
+      "command": "tsx packages/elements-react/scripts/generate-compatibility.ts"
+    },
+    "api-extractor": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages/elements-react",
+        "commands": [
+          "api-extractor run --verbose -c config/api-extractor-core.json",
+          "api-extractor run --verbose -c config/api-extractor-theme.json",
+          "api-extractor run --verbose -c config/api-extractor-client.json"
+        ]
+      },
+      "dependsOn": ["build"]
+    },
+    "api-extractor-refresh": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "packages/elements-react",
+        "commands": [
+          "api-extractor run --local --verbose -c config/api-extractor-core.json",
+          "api-extractor run --local --verbose -c config/api-extractor-theme.json",
+          "api-extractor run --local --verbose -c config/api-extractor-client.json"
+        ]
+      },
+      "dependsOn": ["build"]
+    }
+  }
+}

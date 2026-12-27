@@ -1,0 +1,16 @@
+src/
+project.json
+tsconfig.spec.json
+!dist/
+api-report/
+DEVELOPMENT.md
+/AGENTS.md
+/CLAUDE.md
+scripts/
+*.config.ts
+config/
+.vscode
+storybook-static/
+stories/
+.stub-responses/
+.storybook/

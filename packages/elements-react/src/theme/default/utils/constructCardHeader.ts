@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import {
   AuthenticatorAssuranceLevel,
   FlowType,
@@ -18,6 +16,7 @@ import { uiTextToFormattedMessage } from "../../../util"
 import { kratosMessages } from "../../../util/i18n/generated/kratosMessages"
 import { resolveLabel } from "../../../util/nodes"
 import { findCodeChannel, findNode } from "../../../util/ui"
+import { consentClient } from "./consent-client"
 
 function joinWithCommaOr(list: string[], orText = "or"): string {
   if (list.length === 0) {
@@ -84,6 +83,28 @@ const loginSubtitlesSms = defineMessages({
   },
 })
 
+const recoveryCodesReminderMessages = defineMessages({
+  title: {
+    id: "login.lookup_secret.reminder.title",
+    defaultMessage: "You're running low on backup codes",
+    description:
+      "Title of the reminder shown after a login with a backup recovery code, when few codes are left.",
+  },
+  titleLast: {
+    id: "login.lookup_secret.reminder.title-last",
+    defaultMessage: "That was your last backup code",
+    description:
+      "Title of the reminder shown after a login with the last backup recovery code.",
+  },
+  description: {
+    id: "login.lookup_secret.reminder.description",
+    defaultMessage:
+      "You have {remaining, plural, =0 {no backup recovery codes} one {# backup recovery code} other {# backup recovery codes}} left. Generate new ones so you don't get locked out of your account.",
+    description:
+      "Text of the reminder shown after a login with a backup recovery code. {remaining} is the number of codes left.",
+  },
+})
+
 /**
  * Constructs a title and a description for the card header.
  *
@@ -106,6 +127,25 @@ export function useCardHeaderText(
 ): { title: string; description: string; messageId?: string } {
   const nodes = container.nodes
   const intl = useIntl()
+
+  if (
+    "formState" in opts &&
+    opts.formState?.current === "recovery_codes_reminder"
+  ) {
+    const { remaining } = opts.formState.usage
+    return {
+      title: intl.formatMessage(
+        remaining === 0
+          ? recoveryCodesReminderMessages.titleLast
+          : recoveryCodesReminderMessages.title,
+      ),
+      description: intl.formatMessage(
+        recoveryCodesReminderMessages.description,
+        { remaining },
+      ),
+    }
+  }
+
   switch (opts.flowType) {
     case FlowType.Recovery: {
       const recoveryV2Message = container.messages?.find((m) =>
@@ -160,20 +200,36 @@ export function useCardHeaderText(
         }),
       }
     case FlowType.Verification: {
+      // The "code has been sent" message depends on the delivery channel:
+      // 1080003 for email, 1080004 for SMS. Prefer whichever the flow carries so
+      // the header matches the channel; fall back to the email wording.
+      const verificationCodeSentMessage = container.messages?.find((m) =>
+        [1080003, 1080004].includes(m.id),
+      )
+      if (verificationCodeSentMessage) {
+        return {
+          title: intl.formatMessage({
+            id: "verification.title",
+            defaultMessage: "Verify your account",
+          }),
+          description: uiTextToFormattedMessage(
+            verificationCodeSentMessage,
+            intl,
+          ),
+          messageId: verificationCodeSentMessage.id + "",
+        }
+      }
       if (
         nodes.find(
           (node) =>
             "name" in node.attributes && node.attributes.name === "code",
         )
       ) {
-        // Kratos replaces the "sent" message with a phone-specific one when
-        // the code was delivered via SMS. If the user submits a wrong code,
-        // Kratos clears the flow messages and replaces them with an error,
-        // so fall back to the resend node's address format to keep showing
+        // If the user submits a wrong code, Kratos clears the flow messages
+        // and replaces them with an error, so the code-sent message above is
+        // gone. Fall back to the resend node's address format to keep showing
         // the SMS wording.
-        const sentViaSms =
-          container.messages?.some((m) => m.id === 1080004) ||
-          findCodeChannel(nodes) === "sms"
+        const sentViaSms = findCodeChannel(nodes) === "sms"
         return {
           title: intl.formatMessage({
             id: "verification.title",
@@ -482,7 +538,10 @@ export function useCardHeaderText(
             : "",
       }
     }
-    case FlowType.OAuth2Consent:
+    case FlowType.OAuth2Consent: {
+      const client = consentClient(opts.flow.consent_request.client)
+      const identifier = (opts.flow.session.identity?.traits.email ??
+        "") as string
       return {
         title: intl.formatMessage(
           {
@@ -490,21 +549,28 @@ export function useCardHeaderText(
             defaultMessage: "Authorize {party}",
           },
           {
-            party: opts.flow.consent_request.client?.client_name,
+            party: client.name,
           },
         ),
-        description: intl.formatMessage(
-          {
-            id: "consent.subtitle",
-            defaultMessage:
-              "A third party application wants to access information associated with your account {identifier}.",
-          },
-          {
-            identifier: (opts.flow.session.identity?.traits.email ??
-              "") as string,
-          },
-        ),
+        description: client.host
+          ? intl.formatMessage(
+              {
+                id: "consent.subtitle-client-id-metadata-document",
+                defaultMessage:
+                  "An application served from {host} wants to access information associated with your account {identifier}.",
+              },
+              { host: client.host, identifier },
+            )
+          : intl.formatMessage(
+              {
+                id: "consent.subtitle",
+                defaultMessage:
+                  "A third party application wants to access information associated with your account {identifier}.",
+              },
+              { identifier },
+            ),
       }
+    }
   }
 
   // TODO: This should not happen, as the switch is exhaustive, but typescript doesn't think so

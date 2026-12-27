@@ -3,7 +3,6 @@
 
 // utils.test.ts
 
-import { OryMiddlewareOptions } from "../middleware/middleware"
 import {
   onValidationError,
   toFlowParams,
@@ -41,99 +40,25 @@ describe("toFlowParams", () => {
 })
 
 describe("processSetCookieHeaders", () => {
-  ;[
-    {
-      name: "should respect forwarded headers",
-      protocol: "http",
-      forwardedProtocol: "https",
-      host: "console.ory.sh",
-      forwardedHost: "api.console.ory.sh",
-      headers: new Headers([
-        ["Set-Cookie", "sessionid=abc123; Path=/; HttpOnly"],
-      ]),
-    },
-    {
-      name: "should respect regular headers",
-      protocol: "https",
-      host: "console.ory.sh",
-      headers: new Headers([
-        ["set-cookie", "sessionid=abc123; Path=/; HttpOnly"],
-      ]),
-    },
-    {
-      name: "supports insecure",
-      protocol: "http",
-      host: "console.ory.sh",
-      headers: new Headers([
-        ["set-cookie", "sessionid=abc123; Path=/; HttpOnly"],
-      ]),
-    },
-    {
-      name: "supports multiple cookies comma separated",
-      protocol: "http",
-      host: "console.ory.sh",
+  it("rewrites the cookies Ory returns through @ory/ssr", () => {
+    const fetchResponse = new Response(null, {
       headers: new Headers([
         [
           "set-cookie",
-          "sessionid1=abc123; Path=/; HttpOnly, sessionid2=123abc; Path=/abc; HttpOnly",
+          "ory_session_abc=token; Domain=abc.projects.oryapis.com; Path=/; HttpOnly; Secure",
         ],
       ]),
-    },
-    {
-      name: "supports multiple cookies in record",
-      protocol: "http",
-      host: "console.ory.sh",
-      headers: new Headers([
-        ["set-cookie", "sessionid1=abc123; Path=/; HttpOnly"],
-        ["set-cookiE", "sessionid2=123abc; Path=/abc; HttpOnly"],
-      ]),
-    },
-  ].forEach(
-    ({
-      name,
-      protocol,
-      forwardedProtocol,
-      host,
-      forwardedHost,
-      headers,
-      forceCookieDomain,
-    }: {
-      name: string
-      protocol: string
-      forwardedProtocol?: string
-      host: string
-      forwardedHost?: string
-      headers: Headers
-      forceCookieDomain?: string
-    }) => {
-      test(name, () => {
-        const options: OryMiddlewareOptions = {
-          forceCookieDomain,
-        }
-        const requestHeaders = new Headers()
-        requestHeaders.set("host", host)
-        if (forwardedProtocol) {
-          requestHeaders.set("x-forwarded-proto", forwardedProtocol)
-        }
-        if (forwardedHost) {
-          requestHeaders.set("x-forwarded-host", forwardedHost)
-        }
+    })
 
-        const fetchResponse = new Response(null, {
-          headers,
-        })
-
-        const result = processSetCookieHeaders(
-          protocol,
-          fetchResponse,
-          options,
-          requestHeaders,
-        )
-
-        expect(result).toMatchSnapshot()
-      })
-    },
-  )
+    expect(
+      processSetCookieHeaders(
+        "https:",
+        fetchResponse,
+        {},
+        new Headers({ host: "login.example.com" }),
+      ),
+    ).toEqual(["ory_session_abc=token; Path=/; HttpOnly; Secure"])
+  })
 })
 
 describe("filterRequestHeaders", () => {
@@ -167,6 +92,25 @@ describe("filterRequestHeaders", () => {
     expect(result.get("authorization")).toBe("Bearer token")
     expect(result.get("content-type")).toBe("application/json")
     expect(result.has("x-custom-header")).toBe(false)
+  })
+
+  it("forwards the browser's origin and fetch metadata headers by default", () => {
+    const headers = new Headers()
+    headers.set("origin", "https://app.example.com")
+    headers.set("sec-fetch-site", "same-origin")
+    headers.set("sec-fetch-mode", "cors")
+    headers.set("sec-fetch-dest", "empty")
+    headers.set("sec-fetch-user", "?1")
+    headers.set("sec-ch-ua", '"Chromium";v="130"')
+
+    const result = filterRequestHeaders(headers)
+
+    expect(result.get("origin")).toBe("https://app.example.com")
+    expect(result.get("sec-fetch-site")).toBe("same-origin")
+    expect(result.get("sec-fetch-mode")).toBe("cors")
+    expect(result.get("sec-fetch-dest")).toBe("empty")
+    expect(result.get("sec-fetch-user")).toBe("?1")
+    expect(result.has("sec-ch-ua")).toBe(false)
   })
 })
 

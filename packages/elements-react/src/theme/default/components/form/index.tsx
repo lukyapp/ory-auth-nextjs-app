@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import { PropsWithChildren } from "react"
 import { cn } from "../../utils/cn"
 import { useIntl } from "react-intl"
@@ -11,6 +9,7 @@ import {
   OryFormRootProps,
   uiTextToFormattedMessage,
   useOryFlow,
+  useOryFormBusy,
 } from "@ory/elements-react"
 import { OryMessageContentProps } from "@ory/elements-react"
 import { FlowType } from "@ory/client-fetch"
@@ -29,8 +28,11 @@ export function DefaultFormContainer({
   action,
   method,
 }: PropsWithChildren<OryFormRootProps>) {
+  const busy = useOryFormBusy()
   return (
     <form
+      aria-busy={busy ? true : undefined}
+      data-busy={busy}
       onSubmit={onSubmit}
       noValidate
       action={action}

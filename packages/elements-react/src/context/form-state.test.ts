@@ -4,7 +4,11 @@
 import { FlowType, UiNodeGroupEnum, UiText } from "@ory/client-fetch"
 import { act, renderHook } from "@testing-library/react"
 import { OryFlowContainer } from "../util"
-import { useFormStateReducer } from "./form-state" // Adjust path as needed
+import {
+  formStateReducer,
+  initFormStateMachine,
+  useFormStateReducer,
+} from "./form-state"
 
 const init = {
   flowType: FlowType.Login,
@@ -631,6 +635,73 @@ test("should preserve current state and method on page_redirect", () => {
   })
 })
 
+test("should end the submit and the redirect on page_redirect_end", () => {
+  const { result } = renderHook(() => useFormStateReducer(init))
+
+  act(() => {
+    result.current[1]({ type: "form_submit_start" })
+  })
+  act(() => {
+    result.current[1]({ type: "page_redirect" })
+  })
+  act(() => {
+    result.current[1]({ type: "page_redirect_end" })
+  })
+
+  expect(result.current[0]).toEqual({
+    current: "provide_identifier",
+    isReady: true,
+    isSubmitting: false,
+  })
+
+  act(() => {
+    result.current[1]({ type: "form_submit_start" })
+  })
+  act(() => {
+    result.current[1]({ type: "form_submit_end" })
+  })
+
+  expect(result.current[0].isSubmitting).toBe(false)
+})
+
+test("should show the recovery codes reminder and end submitting", () => {
+  const { result } = renderHook(() => useFormStateReducer(init))
+  const onContinue = jest.fn()
+
+  act(() => {
+    result.current[1]({ type: "form_submit_start" })
+  })
+  act(() => {
+    result.current[1]({
+      type: "action_show_recovery_codes_reminder",
+      usage: { remaining: 2, total: 12 },
+      onContinue,
+    })
+  })
+
+  expect(result.current[0]).toEqual({
+    current: "recovery_codes_reminder",
+    usage: { remaining: 2, total: 12 },
+    onContinue,
+    isReady: true,
+    isSubmitting: false,
+  })
+
+  const redirecting = formStateReducer(
+    formStateReducer(initFormStateMachine(init), { type: "page_redirect" }),
+    {
+      type: "action_show_recovery_codes_reminder",
+      usage: { remaining: 0, total: 12 },
+      onContinue,
+    },
+  )
+  expect(redirecting.lifecycle).toEqual({
+    isSubmitting: false,
+    isRedirecting: false,
+    loadingInputs: [],
+  })
+})
+
 test("should set isReady to false on when input loading", () => {
   const { result } = renderHook(() => useFormStateReducer(init))
   const [, dispatch] = result.current
@@ -911,5 +982,293 @@ test(`should show the method chooser when SSO providers accompany a single visib
     current: "select_method",
     isReady: true,
     isSubmitting: false,
+  })
+})
+
+describe('"action_clear_active_method"', () => {
+  const identifierFirstNodes = [
+    {
+      type: "input",
+      group: "default",
+      attributes: {
+        name: "csrf_token",
+        type: "hidden",
+        value: "csrf",
+        node_type: "input",
+      },
+      messages: [],
+      meta: {},
+    },
+    {
+      type: "input",
+      group: "oidc",
+      attributes: {
+        name: "provider",
+        type: "submit",
+        value: "google",
+        node_type: "input",
+      },
+      messages: [],
+      meta: {},
+    },
+    {
+      type: "input",
+      group: "identifier_first",
+      attributes: {
+        name: "identifier",
+        type: "text",
+        node_type: "input",
+      },
+      messages: [],
+      meta: {},
+    },
+    {
+      type: "input",
+      group: "identifier_first",
+      attributes: {
+        name: "method",
+        type: "submit",
+        value: "identifier_first",
+        node_type: "input",
+      },
+      messages: [],
+      meta: {},
+    },
+  ]
+
+  const identifierFirstLogin = (active?: string) =>
+    ({
+      flowType: FlowType.Login,
+      flow: { active, ui: { nodes: identifierFirstNodes } },
+    }) as unknown as OryFlowContainer
+
+  test("should return to the identifier step of an identifier-first login", () => {
+    const flow = identifierFirstLogin("oidc")
+    const { result } = renderHook(() => useFormStateReducer(flow))
+    expect(result.current[0]).toMatchObject({
+      current: "method_active",
+      method: "oidc",
+    })
+
+    act(() => {
+      result.current[1]({ type: "action_clear_active_method" })
+    })
+
+    expect(result.current[0]).toEqual({
+      current: "provide_identifier",
+      isReady: true,
+      isSubmitting: false,
+    })
+  })
+
+  test("should return to the method chooser on an aal2 login", () => {
+    const flow = {
+      flowType: FlowType.Login,
+      flow: {
+        requested_aal: "aal2",
+        ui: {
+          nodes: [
+            {
+              type: "input",
+              group: "totp",
+              attributes: {
+                name: "totp_code",
+                type: "text",
+                node_type: "input",
+              },
+              messages: [],
+              meta: {},
+            },
+            {
+              type: "input",
+              group: "lookup_secret",
+              attributes: {
+                name: "lookup_secret",
+                type: "text",
+                node_type: "input",
+              },
+              messages: [],
+              meta: {},
+            },
+          ],
+        },
+      },
+    } as unknown as OryFlowContainer
+    const { result } = renderHook(() => useFormStateReducer(flow))
+
+    act(() => {
+      result.current[1]({
+        type: "action_select_method",
+        method: UiNodeGroupEnum.Totp,
+      })
+    })
+    act(() => {
+      result.current[1]({ type: "action_clear_active_method" })
+    })
+
+    expect(result.current[0]).toEqual({
+      current: "select_method",
+      isReady: true,
+      isSubmitting: false,
+    })
+  })
+
+  test("should return to the method chooser when linking accounts", () => {
+    const flow = {
+      flowType: FlowType.Login,
+      flow: {
+        ui: {
+          nodes: [
+            {
+              type: "input",
+              group: "password",
+              attributes: {
+                name: "password",
+                type: "password",
+                node_type: "input",
+              },
+              messages: [],
+              meta: {},
+            },
+            {
+              type: "input",
+              group: "passkey",
+              attributes: {
+                name: "passkey_login_trigger",
+                type: "button",
+                node_type: "input",
+              },
+              messages: [],
+              meta: {},
+            },
+          ],
+          messages: [{ id: 1010016, type: "info", text: "Link accounts" }],
+        },
+      },
+    } as unknown as OryFlowContainer
+    const { result } = renderHook(() => useFormStateReducer(flow))
+
+    act(() => {
+      result.current[1]({
+        type: "action_select_method",
+        method: UiNodeGroupEnum.Password,
+      })
+    })
+    act(() => {
+      result.current[1]({ type: "action_clear_active_method" })
+    })
+
+    expect(result.current[0]).toEqual({
+      current: "select_method",
+      isReady: true,
+      isSubmitting: false,
+    })
+  })
+
+  test("should not reopen the previously selected method on the next flow update", () => {
+    const flow = identifierFirstLogin()
+    const { result } = renderHook(() => useFormStateReducer(flow))
+
+    act(() => {
+      result.current[1]({
+        type: "action_select_method",
+        method: UiNodeGroupEnum.Oidc,
+      })
+    })
+    act(() => {
+      result.current[1]({ type: "action_clear_active_method" })
+    })
+    act(() => {
+      result.current[1]({ type: "action_flow_update", flow })
+    })
+
+    expect(result.current[0]).toEqual({
+      current: "provide_identifier",
+      isReady: true,
+      isSubmitting: false,
+    })
+  })
+})
+
+describe("formStateReducer", () => {
+  const linkingAccounts = {
+    flowType: FlowType.Login,
+    flow: {
+      active: "",
+      ui: { nodes: [], messages: [{ id: 1010016, type: "info", text: "" }] },
+    },
+  } as unknown as OryFlowContainer
+
+  test("should not mutate the previous state", () => {
+    const before = initFormStateMachine(init)
+    const snapshot = JSON.parse(JSON.stringify(before)) as unknown
+
+    formStateReducer(before, { type: "form_input_loading", group: "captcha" })
+    formStateReducer(before, { type: "page_redirect" })
+    formStateReducer(before, { type: "action_select_method", method: "code" })
+
+    expect(before).toEqual(snapshot)
+  })
+
+  test("should not lose an update when two inputs report ready in one tick", () => {
+    const { result } = renderHook(() => useFormStateReducer(init))
+
+    act(() => {
+      result.current[1]({ type: "form_input_loading", group: "captcha" })
+      result.current[1]({ type: "form_input_loading", group: "webauthn" })
+    })
+    expect(result.current[0].isReady).toBe(false)
+
+    act(() => {
+      result.current[1]({ type: "form_input_ready", input: "captcha" })
+      result.current[1]({ type: "form_input_ready", input: "webauthn" })
+    })
+    expect(result.current[0].isReady).toBe(true)
+  })
+
+  test("should stay submitting when the redirect is dispatched in the same tick as the submit end", () => {
+    const { result } = renderHook(() => useFormStateReducer(init))
+
+    act(() => {
+      result.current[1]({ type: "form_submit_start" })
+      result.current[1]({ type: "page_redirect" })
+      result.current[1]({ type: "form_submit_end" })
+    })
+
+    expect(result.current[0].isSubmitting).toBe(true)
+  })
+
+  test("should keep the lifecycle on screen transitions", () => {
+    let state = initFormStateMachine(init)
+    state = formStateReducer(state, {
+      type: "form_input_loading",
+      group: "captcha",
+    })
+    state = formStateReducer(state, { type: "form_submit_start" })
+    const lifecycle = state.lifecycle
+
+    state = formStateReducer(state, {
+      type: "action_select_method",
+      method: "password",
+    })
+    expect(state.lifecycle).toBe(lifecycle)
+
+    state = formStateReducer(state, { type: "action_clear_active_method" })
+    expect(state.lifecycle).toBe(lifecycle)
+  })
+
+  test("should clear the active method against the latest flow", () => {
+    let state = initFormStateMachine(init)
+    state = formStateReducer(state, {
+      type: "action_flow_update",
+      flow: linkingAccounts,
+    })
+    state = formStateReducer(state, {
+      type: "action_select_method",
+      method: "password",
+    })
+    state = formStateReducer(state, { type: "action_clear_active_method" })
+
+    expect(state.screen).toEqual({ current: "select_method" })
   })
 })

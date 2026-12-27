@@ -15,6 +15,23 @@ import { replaceWindowFlowId } from "./internal"
 import { OryElementsConfiguration } from "../context"
 import { handleFlowError } from "./sdk-helpers"
 import { flowHasErrors } from "./flowHasErrors"
+import { forgetLastIdentifier, rememberLastIdentifier } from "./lastIdentifier"
+import {
+  recordBeforeBrowserLocationChange,
+  recordConfirmedMethod,
+} from "./last-used-method"
+import {
+  OryRecoveryCodesUsage,
+  readLookupSecretUsage,
+  recoveryCodesReminderThreshold,
+} from "./recovery-codes"
+
+type OnSubmitLoginProps = OnSubmitHandlerProps<UpdateLoginFlowBody> & {
+  onRecoveryCodesLow?: (
+    usage: OryRecoveryCodesUsage,
+    proceed: () => void,
+  ) => void
+}
 
 /**
  * Use this method to submit a login flow. This method is used in the `onSubmit` handler of the login form.
@@ -24,6 +41,7 @@ import { flowHasErrors } from "./flowHasErrors"
  * @param setFlowContainer - This method is used to update the flow container when a validation error occurs, for example.
  * @param body - The form values to submit.
  * @param onRedirect - This method is used to redirect the user to a different page.
+ * @param onRecoveryCodesLow - Called instead of the redirect after a backup-code login that left few codes. Call `proceed` to redirect.
  */
 export async function onSubmitLogin(
   { flow }: LoginFlowContainer,
@@ -35,15 +53,21 @@ export async function onSubmitLogin(
     onSuccess,
     onValidationError,
     onError,
-  }: OnSubmitHandlerProps<UpdateLoginFlowBody>,
+    onRecordLastUsedMethod,
+    onRecoveryCodesLow,
+  }: OnSubmitLoginProps,
 ) {
   if (!config.sdk.url) {
     throw new Error(
-      `Please supply your Ory Network SDK url to the Ory Elements configuration.`,
+      "[@ory/elements-react] The Ory SDK URL is missing from the configuration. Set `sdk.url` in the `config` prop or the environment variable `NEXT_PUBLIC_ORY_SDK_URL`. See https://www.ory.com/docs/elements/guides/configuration#base-url",
     )
   }
 
   const method = String(body.method)
+
+  if (body.method === "identifier_first" && body.identifier) {
+    rememberLastIdentifier(body.identifier)
+  }
 
   await frontendClient(config.sdk.url, config.sdk.options ?? {})
     .updateLoginFlowRaw({
@@ -51,6 +75,11 @@ export async function onSubmitLogin(
       updateLoginFlowBody: body,
     })
     .then(async (res) => {
+      forgetLastIdentifier()
+      const pendingUsage =
+        method === "lookup_secret" && onRecoveryCodesLow
+          ? readLookupSecretUsage(res.raw)
+          : undefined
       const body = await res.value()
 
       await onSuccess?.({
@@ -60,16 +89,31 @@ export async function onSubmitLogin(
         flow,
       })
 
-      const didContinueWith = handleContinueWith(body.continue_with, {
-        onRedirect,
-      })
+      await recordConfirmedMethod(method, onRecordLastUsedMethod)
 
-      if (!didContinueWith) {
-        // We did not receive a valid continue_with, but the state flow is still a success. In this case we re-initialize
-        // the registration flow which will redirect the user to the default url.
-        onRedirect(loginUrl(config), true)
+      const proceed = () => {
+        const didContinueWith = handleContinueWith(body.continue_with, {
+          onRedirect,
+        })
+
+        if (!didContinueWith) {
+          // We did not receive a valid continue_with, but the state flow is still a success. In this case we re-initialize
+          // the registration flow which will redirect the user to the default url.
+          onRedirect(loginUrl(config), true)
+        }
       }
 
+      const usage = pendingUsage ? await pendingUsage : undefined
+      if (
+        onRecoveryCodesLow &&
+        usage &&
+        usage.remaining <= recoveryCodesReminderThreshold
+      ) {
+        onRecoveryCodesLow(usage, proceed)
+        return
+      }
+
+      proceed()
       return
     })
     .catch(
@@ -97,6 +141,15 @@ export async function onSubmitLogin(
         config,
         flowType: FlowType.Login,
         onError,
+        beforeBrowserLocationChange: async () => {
+          if (method !== "passkey" && method !== "webauthn") {
+            forgetLastIdentifier()
+          }
+          await recordBeforeBrowserLocationChange(
+            body,
+            onRecordLastUsedMethod,
+          )?.()
+        },
       }),
     )
 }

@@ -1,0 +1,1688 @@
+{
+  "metadata": {
+    "toolPackage": "@microsoft/api-extractor",
+    "toolVersion": "7.58.7",
+    "schemaVersion": 1011,
+    "oldestForwardsCompatibleVersion": 1001,
+    "tsdocConfig": {
+      "$schema": "https://developer.microsoft.com/json-schemas/tsdoc/v0/tsdoc.schema.json",
+      "noStandardTags": true,
+      "tagDefinitions": [
+        {
+          "tagName": "@alpha",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@beta",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@defaultValue",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@decorator",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@deprecated",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@eventProperty",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@example",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@experimental",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@inheritDoc",
+          "syntaxKind": "inline"
+        },
+        {
+          "tagName": "@internal",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@label",
+          "syntaxKind": "inline"
+        },
+        {
+          "tagName": "@link",
+          "syntaxKind": "inline",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@override",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@packageDocumentation",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@param",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@privateRemarks",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@public",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@readonly",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@remarks",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@returns",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@sealed",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@see",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@throws",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@typeParam",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@virtual",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@jsx",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@jsxRuntime",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@jsxFrag",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@jsxImportSource",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@author",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@module",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@mergeModuleWith",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@type",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@typedef",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@callback",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@prop",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@property",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@group",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@groupDescription",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@disableGroups",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@category",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@categoryDescription",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@hidden",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@ignore",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@class",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@abstract",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@document",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@default",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@extends",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@augments",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@return",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@yields",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@enum",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@event",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@expand",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@preventExpand",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@expandType",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@inline",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@preventInline",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@inlineType",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@primaryExport",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@template",
+          "syntaxKind": "block",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@this",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@linkcode",
+          "syntaxKind": "inline",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@linkplain",
+          "syntaxKind": "inline",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@include",
+          "syntaxKind": "inline",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@includeCode",
+          "syntaxKind": "inline",
+          "allowMultiple": true
+        },
+        {
+          "tagName": "@private",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@protected",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@satisfies",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@since",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@license",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@import",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@overload",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@namespace",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@interface",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@function",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@showCategories",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@hideCategories",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@showGroups",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@hideGroups",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@hideconstructor",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@summary",
+          "syntaxKind": "block"
+        },
+        {
+          "tagName": "@useDeclaredType",
+          "syntaxKind": "modifier"
+        },
+        {
+          "tagName": "@sortStrategy",
+          "syntaxKind": "block"
+        }
+      ],
+      "reportUnsupportedHtmlElements": false
+    }
+  },
+  "kind": "Package",
+  "canonicalReference": "@ory/nextjs!",
+  "docComment": "",
+  "name": "@ory/nextjs",
+  "preserveMemberOrder": false,
+  "members": [
+    {
+      "kind": "EntryPoint",
+      "canonicalReference": "@ory/nextjs!",
+      "name": "",
+      "preserveMemberOrder": false,
+      "members": [
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!createOryMiddleware:function(1)",
+          "docComment": "/**\n * Creates a Next.js middleware function that proxies requests to the Ory SDK.\n *\n * The middleware serves Ory's paths on the app's origin. Use it for local development and preview deployments.\n *\n * @param options - The Ory configuration to use for the middleware.\n *\n * @returns The Ory Next.js middleware function\n *\n * @example\n * ```ts title=\"middleware.ts\"\n * import { createOryMiddleware } from \"@ory/nextjs/middleware\";\n *\n * export const middleware = createOryMiddleware({\n *   trustedOrigins: [\n *     \"http://localhost:3000\",\n *     \"https://my-app-*-my-team.vercel.app\",\n *   ],\n *   forwardAdditionalHeaders: [\"authorization\", \"x-custom-header\"],\n *   project: {\n *     name: \"my-project\",\n *   },\n * });\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function createOryMiddleware(options: "
+            },
+            {
+              "kind": "Reference",
+              "text": "OryMiddlewareOptions",
+              "canonicalReference": "@ory/nextjs!OryMiddlewareOptions:type"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Content",
+              "text": "(r: "
+            },
+            {
+              "kind": "Reference",
+              "text": "NextRequest",
+              "canonicalReference": "next!NextRequest:class"
+            },
+            {
+              "kind": "Content",
+              "text": ") => "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "NextResponse",
+              "canonicalReference": "next!NextResponse:class"
+            },
+            {
+              "kind": "Content",
+              "text": "<unknown>>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/middleware/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 10
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "options",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "createOryMiddleware"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getError:function(1)",
+          "docComment": "/**\n * Use this method in an app router page to fetch an error from the Ory SDK. This method works with server-side rendering.\n *\n * @param searchParams - the query params of the request. This can be either the search params from the app router or a promise that resolves to the search params. The promise is useful if you want to fetch the search params from a different source, such as a cookie or a header.\n *\n * @returns An object containing the error and error description, or a FlowError object if the error is a flow error. If the error is not a flow error, the error description will be \"An unknown error occurred.\".\n *\n * @example\n * ```tsx\n * import { Error as ErrorComponent } from \"@ory/elements-react/theme\"\n * import \"@ory/elements-react/theme/styles.css\"\n * import { getError, getServerSession, OryPageParams } from \"@ory/nextjs/app\"\n *\n * import config from \"@/ory.config\"\n *\n * export default async function ErrorPage(props: OryPageParams) {\n *   const error = await getError(props.searchParams)\n *   const session = await getServerSession().catch(() => null)\n *\n *   return (\n *     <ErrorComponent\n *       error={error}\n *       config={config}\n *       components={{ Card: {} }}\n *       session={session ?? undefined}\n *     />\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getError(searchParams: "
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<{\n  error: string;\n  error_description: string;\n} | "
+            },
+            {
+              "kind": "Reference",
+              "text": "FlowError",
+              "canonicalReference": "@ory/client-fetch!FlowError:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 8,
+            "endIndex": 12
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "searchParams",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 7
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "getError"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getFlowFactory:function(1)",
+          "docComment": "/**\n * A function that creates a flow fetcher. The flow fetcher can be used to fetch a login, registration, recovery, settings, or verification flow from the SDK.\n *\n * Unless you are building something very custom, you will not need this method. Use it with care and expect potential breaking changes.\n *\n * @param params - The query parameters of the request.\n *\n * @param fetchFlowRaw - A function that fetches the flow from the SDK.\n *\n * @param flowType - The type of the flow.\n *\n * @param baseUrl - The URL the browser uses to reach Ory, from `getOryBaseUrl`.\n *\n * @param route - The route of the application.\n *\n * @param options - Additional options.\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getFlowFactory<T extends "
+            },
+            {
+              "kind": "Content",
+              "text": "object"
+            },
+            {
+              "kind": "Content",
+              "text": ">(params: "
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": ", fetchFlowRaw: "
+            },
+            {
+              "kind": "Content",
+              "text": "() => "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "ApiResponse",
+              "canonicalReference": "@ory/client-fetch!ApiResponse:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<T>>"
+            },
+            {
+              "kind": "Content",
+              "text": ", flowType: "
+            },
+            {
+              "kind": "Reference",
+              "text": "FlowType",
+              "canonicalReference": "@ory/client-fetch!FlowType:enum"
+            },
+            {
+              "kind": "Content",
+              "text": ", baseUrl: "
+            },
+            {
+              "kind": "Content",
+              "text": "string"
+            },
+            {
+              "kind": "Content",
+              "text": ", route: "
+            },
+            {
+              "kind": "Content",
+              "text": "string"
+            },
+            {
+              "kind": "Content",
+              "text": ", options?: "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  disableRewrite?: boolean;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<T | null | void>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 19,
+            "endIndex": 21
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "params",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 4
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "fetchFlowRaw",
+              "parameterTypeTokenRange": {
+                "startIndex": 5,
+                "endIndex": 10
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "flowType",
+              "parameterTypeTokenRange": {
+                "startIndex": 11,
+                "endIndex": 12
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "baseUrl",
+              "parameterTypeTokenRange": {
+                "startIndex": 13,
+                "endIndex": 14
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "route",
+              "parameterTypeTokenRange": {
+                "startIndex": 15,
+                "endIndex": 16
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "options",
+              "parameterTypeTokenRange": {
+                "startIndex": 17,
+                "endIndex": 18
+              },
+              "isOptional": true
+            }
+          ],
+          "typeParameters": [
+            {
+              "typeParameterName": "T",
+              "constraintTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "defaultTypeTokenRange": {
+                "startIndex": 0,
+                "endIndex": 0
+              }
+            }
+          ],
+          "name": "getFlowFactory"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getLoginFlow:function(1)",
+          "docComment": "/**\n * Use this method in an app router page to fetch an existing login flow or to create a new one. This method works with server-side rendering.\n *\n * @param config - The Ory configuration object.\n *\n * @param params - The query parameters of the request.\n *\n * @example\n * ```tsx\n * import { Login } from \"@ory/elements-react/theme\"\n * import { getLoginFlow, OryPageParams } from \"@ory/nextjs/app\"\n * import CardHeader from \"@/app/auth/login/card-header\"\n *\n * import config from \"@/ory.config\"\n *\n * export default async function LoginPage(props: OryPageParams) {\n *   const flow = await getLoginFlow(config, props.searchParams)\n *\n *   if (!flow) {\n *     return null\n *   }\n *\n *   return (\n *     <Login\n *       flow={flow}\n *       config={config}\n *       components={{\n *         Card: {\n *           Header: CardHeader,\n *         },\n *       }}\n *     />\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getLoginFlow(config: "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  project: {\n    login_ui_url: string;\n  };\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ", params: "
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "LoginFlow",
+              "canonicalReference": "@ory/client-fetch!LoginFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null | void>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 10,
+            "endIndex": 14
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "config",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "params",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 9
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "getLoginFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getLogoutFlow:function(1)",
+          "docComment": "/**\n * Use this method in an app router page to create a new logout flow. This method works with server-side rendering.\n *\n * @param params - The query parameters of the request.\n *\n * @example\n * ```tsx\n * import { getLogoutFlow } from \"@ory/nextjs/app\"\n *\n * async function LogoutLink() {\n *   const flow = await getLogoutFlow()\n *\n *   return (\n *     <a href={flow.logout_url}>\n *       Logout\n *     </a>\n *   )\n * }\n *\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getLogoutFlow(input?: "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  returnTo?: string;\n}"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "LogoutFlow",
+              "canonicalReference": "@ory/client-fetch!LogoutFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 7
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "{ returnTo }",
+              "parameterTypeTokenRange": {
+                "startIndex": 0,
+                "endIndex": 0
+              },
+              "isOptional": true
+            },
+            {
+              "parameterName": "input",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": true
+            }
+          ],
+          "name": "getLogoutFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getOryBaseUrl:function(1)",
+          "docComment": "/**\n * Returns the URL the browser uses to reach Ory for the current request. The flow functions and `getError` attach it to what they return, so the Ory Elements flow components need no `baseUrl`. Pass it as `baseUrl` to `SessionProvider`, which fetches the session itself.\n *\n * The URL is the request's origin only when the middleware from `@ory/nextjs/middleware` handled the request and the origin is in its `trustedOrigins`. Otherwise it is `NEXT_PUBLIC_ORY_SDK_URL`, and a warning with the fix is logged once when that cannot work.\n *\n * @returns The browser URL.\n *\n * @example\n * ```tsx\n * import { SessionProvider } from \"@ory/elements-react/client\"\n * import { getOryBaseUrl, getServerSession } from \"@ory/nextjs/app\"\n *\n * export default async function Layout({ children }: { children: React.ReactNode }) {\n *   return (\n *     <SessionProvider\n *       session={await getServerSession()}\n *       baseUrl={await getOryBaseUrl()}\n *     >\n *       {children}\n *     </SessionProvider>\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getOryBaseUrl(): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<string>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 3
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "getOryBaseUrl"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getRecoveryFlow:function(1)",
+          "docComment": "/**\n * Use this method in an app router page to fetch an existing recovery flow or to create a new one. This method works with server-side rendering.\n *\n * @param config - The Ory configuration object.\n *\n * @param params - The query parameters of the request.\n *\n * @example\n * ```tsx\n * import { Recovery } from \"@ory/elements-react/theme\"\n * import { getRecoveryFlow, OryPageParams } from \"@ory/nextjs/app\"\n * import config from \"@/ory.config\"\n * import CardHeader from \"@/app/auth/recovery/card-header\"\n *\n * export default async function RecoveryPage(props: OryPageParams) {\n *   const flow = await getRecoveryFlow(config, props.searchParams)\n *\n *   if (!flow) {\n *     return null\n *   }\n *\n *   return (\n *     <Recovery\n *       flow={flow}\n *       config={config}\n *       components={{\n *         Card: {\n *           Header: CardHeader,\n *         },\n *       }}\n *     />\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getRecoveryFlow(config: "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  project: {\n    recovery_ui_url: string;\n  };\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ", params: "
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "RecoveryFlow",
+              "canonicalReference": "@ory/client-fetch!RecoveryFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null | void>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 10,
+            "endIndex": 14
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "config",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "params",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 9
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "getRecoveryFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getRegistrationFlow:function(1)",
+          "docComment": "/**\n * Use this method in an app router page to fetch an existing registration flow or to create a new one. This method works with server-side rendering.\n *\n * @param config - The Ory configuration object.\n *\n * @param params - The query parameters of the request.\n *\n * @example\n * ```tsx\n * import { Registration } from \"@ory/elements-react/theme\"\n * import { getRegistrationFlow, OryPageParams } from \"@ory/nextjs/app\"\n *\n * import config from \"@/ory.config\"\n * import CardHeader from \"@/app/auth/registration/card-header\"\n *\n * export default async function RegistrationPage(props: OryPageParams) {\n *   const flow = await getRegistrationFlow(config, props.searchParams)\n *\n *   if (!flow) {\n *     return null\n *   }\n *\n *   return (\n *     <Registration\n *       flow={flow}\n *       config={config}\n *       components={{\n *         Card: {\n *           Header: CardHeader,\n *         },\n *       }}\n *     />\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getRegistrationFlow(config: "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  project: {\n    registration_ui_url: string;\n  };\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ", params: "
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "RegistrationFlow",
+              "canonicalReference": "@ory/client-fetch!RegistrationFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null | void>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 10,
+            "endIndex": 14
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "config",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "params",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 9
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "getRegistrationFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getServerSession:function(1)",
+          "docComment": "/**\n * A helper to fetch the session on the server side. This method works with server-side rendering.\n *\n * @returns The session object or null if no session is found.\n *\n * @example\n * ```tsx\n * import { getServerSession } from \"@ory/nextjs/app\"\n *\n * async function MyComponent() {\n *  const session = await getServerSession()\n *\n *  if (!session) {\n *    return <p>No session found</p>\n *  }\n *\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getServerSession(): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "Session",
+              "canonicalReference": "@ory/client-fetch!Session:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 5
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "getServerSession"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getSettingsFlow:function(1)",
+          "docComment": "/**\n * Use this method in an app router page to fetch an existing login flow or to create a new one. This method works with server-side rendering.\n *\n * @param config - The Ory configuration object.\n *\n * @param params - The query parameters of the request.\n *\n * @example\n * ```tsx\n * import { Login } from \"@ory/elements-react/theme\"\n * import { getLoginFlow, OryPageParams } from \"@ory/nextjs/app\"\n *\n * import config from \"@/ory.config\"\n * import CardHeader from \"@/app/auth/login/card-header\"\n *\n * export default async function LoginPage(props: OryPageParams) {\n *   const flow = await getLoginFlow(config, props.searchParams)\n *\n *   if (!flow) {\n *     return null\n *   }\n *\n *   return (\n *     <Login\n *       flow={flow}\n *       config={config}\n *       components={{\n *         Card: {\n *           Header: CardHeader,\n *         },\n *       }}\n *     />\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getSettingsFlow(config: "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  project: {\n    settings_ui_url: string;\n  };\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ", params: "
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "SettingsFlow",
+              "canonicalReference": "@ory/client-fetch!SettingsFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null | void>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 10,
+            "endIndex": 14
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "config",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "params",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 9
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "getSettingsFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!getVerificationFlow:function(1)",
+          "docComment": "/**\n * Use this method in an app router page to fetch an existing verification flow or to create a new one. This method works with server-side rendering.\n *\n * @param config - The Ory configuration object.\n *\n * @param params - The query parameters of the request.\n *\n * @example\n * ```tsx\n * import { Verification } from \"@ory/elements-react/theme\"\n * import { getVerificationFlow, OryPageParams } from \"@ory/nextjs/app\"\n *\n * import config from \"@/ory.config\"\n * import CardHeader from \"@/app/auth/verification/card-header\"\n *\n * export default async function VerificationPage(props: OryPageParams) {\n *   const flow = await getVerificationFlow(config, props.searchParams)\n *\n *   if (!flow) {\n *     return null\n *   }\n *\n *   return (\n *     <Verification\n *       flow={flow}\n *       config={config}\n *       components={{\n *         Card: {\n *           Header: CardHeader,\n *         },\n *       }}\n *     />\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function getVerificationFlow(config: "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  project: {\n    verification_ui_url: string;\n  };\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ", params: "
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "QueryParams",
+              "canonicalReference": "@ory/nextjs!~QueryParams:type"
+            },
+            {
+              "kind": "Content",
+              "text": ">"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "Promise",
+              "canonicalReference": "!Promise:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "VerificationFlow",
+              "canonicalReference": "@ory/client-fetch!VerificationFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null | void>"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 10,
+            "endIndex": 14
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "config",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": false
+            },
+            {
+              "parameterName": "params",
+              "parameterTypeTokenRange": {
+                "startIndex": 3,
+                "endIndex": 9
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "getVerificationFlow"
+        },
+        {
+          "kind": "TypeAlias",
+          "canonicalReference": "@ory/nextjs!OryMiddlewareOptions:type",
+          "docComment": "/**\n * @hidden @inline @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "type OryMiddlewareOptions = "
+            },
+            {
+              "kind": "Content",
+              "text": "{\n  forwardAdditionalHeaders?: string[];\n  forceCookieDomain?: string;\n  project?: "
+            },
+            {
+              "kind": "Reference",
+              "text": "Partial",
+              "canonicalReference": "!Partial:type"
+            },
+            {
+              "kind": "Content",
+              "text": "<"
+            },
+            {
+              "kind": "Reference",
+              "text": "AccountExperienceConfiguration",
+              "canonicalReference": "@ory/client-fetch!AccountExperienceConfiguration:interface"
+            },
+            {
+              "kind": "Content",
+              "text": ">;\n  trustedOrigins?: string[];\n}"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/middleware/index.d.ts",
+          "releaseTag": "Public",
+          "name": "OryMiddlewareOptions",
+          "typeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 6
+          }
+        },
+        {
+          "kind": "Interface",
+          "canonicalReference": "@ory/nextjs!OryPageParams:interface",
+          "docComment": "/**\n * A utility type that represents the query parameters of a request.\n *\n * This is needed because Next.js does not expose the query parameters as a tye.\n * ```ts\n * import { OryPageParams } from \"@ory/nextjs/app\"\n *\n * export default async function LoginPage(props: OryPageParams) {\n *   // props.searchParams is a Promise that resolves to an object with the query parameters\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "interface OryPageParams "
+            }
+          ],
+          "fileUrlPath": "dist/app/index.d.ts",
+          "releaseTag": "Public",
+          "name": "OryPageParams",
+          "preserveMemberOrder": false,
+          "members": [
+            {
+              "kind": "PropertySignature",
+              "canonicalReference": "@ory/nextjs!OryPageParams#searchParams:member",
+              "docComment": "",
+              "excerptTokens": [
+                {
+                  "kind": "Content",
+                  "text": "searchParams: "
+                },
+                {
+                  "kind": "Reference",
+                  "text": "Promise",
+                  "canonicalReference": "!Promise:interface"
+                },
+                {
+                  "kind": "Content",
+                  "text": "<{\n    [key: string]: string | string[] | undefined;\n  }>"
+                },
+                {
+                  "kind": "Content",
+                  "text": ";"
+                }
+              ],
+              "isReadonly": false,
+              "isOptional": false,
+              "releaseTag": "Public",
+              "name": "searchParams",
+              "propertyTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 3
+              }
+            }
+          ],
+          "extendsTokenRanges": []
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!useError:function(1)",
+          "docComment": "/**\n * Use this hook in a page to fetch an error from the Ory SDK. This hook works with client-side rendering.\n *\n * @param params - the `router.query` object from Next.js\n *\n * @returns An object containing the error and error description, or a FlowError object if the error is a flow error. If the error is not a flow error, the error description will be \"An unknown error occurred.\".\n *\n * @example\n * ```tsx\n * import { Error as ErrorComponent } from \"@ory/elements-react/theme\"\n * import \"@ory/elements-react/theme/styles.css\"\n * import { useRouter } from \"next/router\"\n *\n * import config from \"@/ory.config\"\n * import { useError } from \"@ory/nextjs/pages\"\n *\n * export default function ErrorPage() {\n *   const router = useRouter()\n *\n *   const error = useError(router.query)\n *\n *   if (!error) {\n *     return null\n *   }\n *\n *   return (\n *     <main className=\"p-4 pb-8 flex items-center justify-center flex-col gap-8 min-h-screen\">\n *       <ErrorComponent error={error} config={config} components={{ Card: {} }} />\n *     </main>\n *   )\n * }\n * ```\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function useError(params: "
+            },
+            {
+              "kind": "Reference",
+              "text": "ParsedUrlQuery",
+              "canonicalReference": "!\"\\\"querystring\\\"\".ParsedUrlQuery:interface"
+            },
+            {
+              "kind": "Content",
+              "text": "): "
+            },
+            {
+              "kind": "Reference",
+              "text": "OryError",
+              "canonicalReference": "@ory/nextjs!~OryError:type"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/pages/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 3,
+            "endIndex": 5
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [
+            {
+              "parameterName": "params",
+              "parameterTypeTokenRange": {
+                "startIndex": 1,
+                "endIndex": 2
+              },
+              "isOptional": false
+            }
+          ],
+          "name": "useError"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!useLoginFlow:function(1)",
+          "docComment": "/**\n * A client side hook to create a login flow.\n *\n * @returns A login flow\n *\n * @group\n *\n * Hooks\n *\n * @public @function\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "useLoginFlow: () => "
+            },
+            {
+              "kind": "Content",
+              "text": "void | import(\"@ory/client-fetch\")."
+            },
+            {
+              "kind": "Reference",
+              "text": "LoginFlow",
+              "canonicalReference": "@ory/client-fetch!LoginFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            }
+          ],
+          "fileUrlPath": "dist/pages/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "useLoginFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!useLogoutFlow:function(1)",
+          "docComment": "/**\n * A client side hook to create a logout flow.\n *\n * @returns A logout flow\n *\n * @group\n *\n * Hooks\n *\n * @public\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "export declare function useLogoutFlow(): "
+            },
+            {
+              "kind": "Reference",
+              "text": "LogoutFlow",
+              "canonicalReference": "@ory/client-fetch!LogoutFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | undefined"
+            },
+            {
+              "kind": "Content",
+              "text": ";"
+            }
+          ],
+          "fileUrlPath": "dist/pages/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 3
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "useLogoutFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!useRecoveryFlow:function(1)",
+          "docComment": "/**\n * A client side hook to create a recovery flow.\n *\n * @returns A recovery flow\n *\n * @group\n *\n * Hooks\n *\n * @public @function\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "useRecoveryFlow: () => "
+            },
+            {
+              "kind": "Content",
+              "text": "void | import(\"@ory/client-fetch\")."
+            },
+            {
+              "kind": "Reference",
+              "text": "RecoveryFlow",
+              "canonicalReference": "@ory/client-fetch!RecoveryFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            }
+          ],
+          "fileUrlPath": "dist/pages/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "useRecoveryFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!useRegistrationFlow:function(1)",
+          "docComment": "/**\n * A client side hook to create a registration flow.\n *\n * @returns A registration flow\n *\n * @group\n *\n * Hooks\n *\n * @public @function\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "useRegistrationFlow: () => "
+            },
+            {
+              "kind": "Content",
+              "text": "void | import(\"@ory/client-fetch\")."
+            },
+            {
+              "kind": "Reference",
+              "text": "RegistrationFlow",
+              "canonicalReference": "@ory/client-fetch!RegistrationFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            }
+          ],
+          "fileUrlPath": "dist/pages/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "useRegistrationFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!useSettingsFlow:function(1)",
+          "docComment": "/**\n * A client side hook to create a settings flow.\n *\n * @returns A settings flow\n *\n * @group\n *\n * Hooks\n *\n * @public @function\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "useSettingsFlow: () => "
+            },
+            {
+              "kind": "Content",
+              "text": "void | import(\"@ory/client-fetch\")."
+            },
+            {
+              "kind": "Reference",
+              "text": "SettingsFlow",
+              "canonicalReference": "@ory/client-fetch!SettingsFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            }
+          ],
+          "fileUrlPath": "dist/pages/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "useSettingsFlow"
+        },
+        {
+          "kind": "Function",
+          "canonicalReference": "@ory/nextjs!useVerificationFlow:function(1)",
+          "docComment": "/**\n * A client side hook to create a verification flow.\n *\n * @returns A verification flow\n *\n * @group\n *\n * Hooks\n *\n * @public @function\n */\n",
+          "excerptTokens": [
+            {
+              "kind": "Content",
+              "text": "useVerificationFlow: () => "
+            },
+            {
+              "kind": "Content",
+              "text": "void | import(\"@ory/client-fetch\")."
+            },
+            {
+              "kind": "Reference",
+              "text": "VerificationFlow",
+              "canonicalReference": "@ory/client-fetch!VerificationFlow:interface"
+            },
+            {
+              "kind": "Content",
+              "text": " | null"
+            }
+          ],
+          "fileUrlPath": "dist/pages/index.d.ts",
+          "returnTypeTokenRange": {
+            "startIndex": 1,
+            "endIndex": 4
+          },
+          "releaseTag": "Public",
+          "overloadIndex": 1,
+          "parameters": [],
+          "name": "useVerificationFlow"
+        }
+      ]
+    }
+  ]
+}

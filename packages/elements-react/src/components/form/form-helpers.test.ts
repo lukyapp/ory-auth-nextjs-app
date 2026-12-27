@@ -12,6 +12,7 @@ import {
   computeDefaultValues,
   getLoginHint,
   resolveLoginHint,
+  resolveRecoveryPrefill,
   unrollTrait,
 } from "./form-helpers"
 
@@ -117,6 +118,68 @@ describe("unrollTrait", () => {
 
     const expected = { p: { q: 100 }, x: { y: { z: 200 } } }
     expect(output).toEqual(expected)
+  })
+
+  // A Kratos UI node name is attacker-influenced: profile/registration echoes
+  // submitted trait keys back as node names, so a key like
+  // `traits.__proto__.polluted` reaches this function. Walking it with
+  // `current[key] || {}` would step onto `Object.prototype` and persist the
+  // write for the life of the shared SSR worker. See CWE-1321.
+  const dangerousSegments = ["__proto__", "constructor", "prototype"]
+
+  dangerousSegments.forEach((segment) => {
+    test(`should not pollute Object.prototype via a "${segment}" segment`, () => {
+      expect(Object.hasOwn({}, "polluted")).toBe(false)
+
+      const result = unrollTrait({
+        name: `traits.${segment}.polluted`,
+        value: "PWNED",
+      })
+
+      // The whole name is rejected: no prototype write, and nothing aliases
+      // onto a legitimate `traits.*` path either.
+      expect(result).toEqual({})
+      expect({}).not.toHaveProperty("polluted")
+      expect(Object.hasOwn(Object.prototype, "polluted")).toBe(false)
+    })
+  })
+
+  test("should not write onto an inherited member such as toString", () => {
+    // `current[key] || {}` would read the inherited `toString` and then write a
+    // property onto the shared `Object.prototype.toString` function object. Grab
+    // that function via its descriptor so the built-in isn't referenced as an
+    // unbound method (which the lint rule forbids).
+    const toStringFn = Object.getOwnPropertyDescriptor(
+      Object.prototype,
+      "toString",
+    )?.value as object
+    try {
+      const result = unrollTrait({
+        name: "traits.toString.polluted",
+        value: "PWNED",
+      })
+
+      expect(Object.hasOwn(toStringFn, "polluted")).toBe(false)
+      // The value stays confined to this call's own return value.
+      expect(result).toEqual({ traits: { toString: { polluted: "PWNED" } } })
+    } finally {
+      delete (toStringFn as { polluted?: unknown }).polluted
+    }
+  })
+
+  test("should not let a poisoned node name leak into the next computeDefaultValues call", () => {
+    // Request 1: the attacker's echoed-back flow, rendered by this worker.
+    computeDefaultValues({
+      ui: { nodes: [inputNode("traits.__proto__.method", "oidc")] },
+    })
+
+    // Request 2: an unrelated tenant's login flow with no active method.
+    const victim = computeDefaultValues({
+      ui: { nodes: [inputNode("identifier", "")] },
+    })
+
+    expect(victim).not.toHaveProperty("method")
+    expect(victim.method).toBeUndefined()
   })
 })
 
@@ -305,5 +368,92 @@ describe("resolveLoginHint", () => {
       oidcLoginHint: "oidc@example.com",
     })
     expect(resolveLoginHint(container)).toBe("oidc@example.com")
+  })
+})
+
+describe("resolveRecoveryPrefill", () => {
+  const emailStep = [inputNode("email", undefined, "email")]
+  const addressStep = [inputNode("recovery_address", undefined, "text")]
+
+  test("should fill the email field with an email identifier", () => {
+    expect(resolveRecoveryPrefill(emailStep, "jane@example.com")).toEqual({
+      name: "email",
+      value: "jane@example.com",
+    })
+  })
+
+  test("should fill the recovery address field with an email identifier", () => {
+    expect(resolveRecoveryPrefill(addressStep, "jane@example.com")).toEqual({
+      name: "recovery_address",
+      value: "jane@example.com",
+    })
+  })
+
+  const phones = ["+4915112345678", "+49 151 1234-5678", "+1 (555) 010 9999"]
+  phones.forEach((phone) => {
+    test(`should fill the recovery address field with the phone number ${phone}`, () => {
+      expect(resolveRecoveryPrefill(addressStep, phone)).toEqual({
+        name: "recovery_address",
+        value: phone,
+      })
+    })
+  })
+
+  test("should not fill the email field with a phone number", () => {
+    expect(resolveRecoveryPrefill(emailStep, "+4915112345678")).toBeUndefined()
+  })
+
+  const nonAddresses = [
+    "jane",
+    "jane.doe",
+    "4915112345678",
+    "+49151",
+    "+49151123456789012",
+    "+49151abc45678",
+    "jane@",
+    "@example.com",
+    "jane@doe@example.com",
+    "jane doe@example.com",
+    "",
+  ]
+  nonAddresses.forEach((identifier) => {
+    test(`should not fill any field with the identifier "${identifier}"`, () => {
+      expect(resolveRecoveryPrefill(emailStep, identifier)).toBeUndefined()
+      expect(resolveRecoveryPrefill(addressStep, identifier)).toBeUndefined()
+    })
+  })
+
+  test("should not fill anything when no identifier is remembered", () => {
+    expect(resolveRecoveryPrefill(emailStep, undefined)).toBeUndefined()
+  })
+
+  test("should not overwrite a value the flow already carries", () => {
+    expect(
+      resolveRecoveryPrefill(
+        [inputNode("email", "other@example.com", "email")],
+        "jane@example.com",
+      ),
+    ).toBeUndefined()
+  })
+
+  const nonEditableTypes = ["hidden", "submit", "button"]
+  nonEditableTypes.forEach((type) => {
+    test(`should not fill a ${type} recovery address node`, () => {
+      expect(
+        resolveRecoveryPrefill(
+          [inputNode("recovery_address", undefined, type)],
+          "jane@example.com",
+        ),
+      ).toBeUndefined()
+    })
+  })
+
+  test("should not fill fields other than the recovery address fields", () => {
+    expect(
+      resolveRecoveryPrefill(
+        [inputNode("code", undefined, "text")],
+        "jane@example.com",
+      ),
+    ).toBeUndefined()
   })
 })

@@ -1,16 +1,15 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import { FlowType, UiNodeGroupEnum } from "@ory/client-fetch"
 import {
   OryFormSsoRootProps,
   OryNodeSsoButtonProps,
   uiTextToFormattedMessage,
+  useOryConfiguration,
   useOryFlow,
 } from "@ory/elements-react"
-import { ElementType } from "react"
+import { ElementType, useId } from "react"
 import { useIntl } from "react-intl"
 import defaultLogos from "../../provider-logos"
 import { cn } from "../../utils/cn"
@@ -33,7 +32,8 @@ interface DefaultSocialButtonProps extends OryNodeSsoButtonProps {
 
 /**
  * The default implementation of a social button for Ory SSO.
- * It renders a button with a logo and an optional label.
+ * It renders a button with a logo, an optional label, and a "Last used" badge
+ * when `isLastUsed` is true.
  *
  * @param props - The props for the DefaultButtonSocial component.
  * @returns
@@ -47,9 +47,11 @@ export function DefaultButtonSocial({
   isSubmitting,
   buttonProps,
   provider,
+  isLastUsed,
 }: DefaultSocialButtonProps) {
   const logos = { ...defaultLogos, ...providedLogos }
   const intl = useIntl()
+  const lastUsedBadgeId = useId()
   const {
     flow: { ui },
     flowType,
@@ -75,18 +77,21 @@ export function DefaultButtonSocial({
 
   return (
     <button
-      className={buttonStyles({
-        intent: "social",
-        className: cn(showLabel ? "p-4" : "px-4 py-3.5"),
-      })}
+      className={cn(
+        buttonStyles({ intent: "social" }),
+        showLabel ? "p-4" : "px-4 py-3.5",
+        isLastUsed && "overflow-visible",
+      )}
       data-testid={`ory/form/node/input/${node.attributes.name}`}
       data-loading={isSubmitting}
+      data-node-disabled={node.attributes.disabled || undefined}
       aria-label={label}
+      aria-describedby={isLastUsed ? lastUsedBadgeId : undefined}
       {...buttonProps}
     >
       <span
         className={cn(
-          "relative group-disabled:opacity-20 group-loading:opacity-20",
+          "relative group-loading:opacity-20 group-locked:opacity-20",
           showLabel ? "size-4" : "size-5",
         )}
       >
@@ -102,12 +107,32 @@ export function DefaultButtonSocial({
       )}
       {showLabel && node.meta.label ? (
         <>
-          <span className="grow group-disabled:opacity-20 group-loading:opacity-20">
+          <span className="grow group-loading:opacity-20 group-locked:opacity-20">
             {label}
           </span>
           <span className={cn("block", showLabel ? "size-4" : "size-5")}></span>
         </>
       ) : null}
+      {isLastUsed && (
+        <span
+          id={lastUsedBadgeId}
+          data-testid="ory/form/node/sso/last-used"
+          className={cn(
+            "absolute top-0 -translate-y-1/2 rounded-full px-2 py-1 text-xs leading-none font-medium whitespace-nowrap",
+            "bg-interface-background-brand-primary text-interface-foreground-brand-on-primary",
+            showLabel
+              ? "right-4"
+              : "left-1/2 max-w-full -translate-x-1/2 truncate",
+          )}
+        >
+          {intl.formatMessage({
+            id: "login.last-used-badge",
+            defaultMessage: "Last used",
+            description:
+              "Badge on the social sign-in or SSO button the user chose last time on this device.",
+          })}
+        </span>
+      )}
     </button>
   )
 }
@@ -127,9 +152,11 @@ export function DefaultSocialButtonContainer({
   children,
   nodes,
 }: OryFormSsoRootProps) {
+  const { project } = useOryConfiguration()
   return (
     <div
       className={cn("grid gap-3", {
+        "pt-2.5": project.show_last_used_method === true,
         // needed because tailwind is not compiling dynamic classes
         "grid-cols-1": nodes.length % 4 <= 2,
         "grid-cols-3": nodes.length % 3 === 0,

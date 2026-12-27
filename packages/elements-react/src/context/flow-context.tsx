@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
 import {
   Dispatch,
   PropsWithChildren,
@@ -18,6 +16,8 @@ import {
 } from "../util/events"
 import { OryTransientPayload } from "../util/transientPayload"
 import { FormState, FormStateAction, useFormStateReducer } from "./form-state"
+import { OryResendCodeProvider } from "./resend-code"
+import { OrySubmitGateProvider } from "./submit-gate"
 
 /**
  * Returns an object that contains the current flow and the flow type, as well as the configuration.
@@ -28,7 +28,9 @@ import { FormState, FormStateAction, useFormStateReducer } from "./form-state"
 export function useOryFlow() {
   const ctx = useContext(OryFlowContext)
   if (!ctx) {
-    throw new Error("useOryFlow must be used within a OryFlowProvider")
+    throw new Error(
+      "[@ory/elements-react] useOryFlow must be used inside <OryProvider> from `@ory/elements-react`, or inside a flow component such as <Login> from `@ory/elements-react/theme`. See https://www.ory.com/docs/elements/reference/@ory/elements-react/functions/OryProvider",
+    )
   }
 
   return ctx
@@ -113,7 +115,7 @@ export function OryFlowProvider({
   ...container
 }: OryFlowProviderProps) {
   const [flowContainer, setFlowContainer] = useState(container)
-  const [formState, dispatchFormState] = useFormStateReducer(container)
+  const [formState, dispatchFormState] = useFormStateReducer(flowContainer)
 
   return (
     <OryFlowContext.Provider
@@ -136,7 +138,9 @@ export function OryFlowProvider({
         } as FlowContextValue
       }
     >
-      {children}
+      <OrySubmitGateProvider>
+        <OryResendCodeProvider>{children}</OryResendCodeProvider>
+      </OrySubmitGateProvider>
     </OryFlowContext.Provider>
   )
 }

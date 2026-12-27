@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import { UiText } from "@ory/client-fetch"
 import { defineMessages, IntlShape, useIntl } from "react-intl"
 import { isDynamicText } from "../nodes"
@@ -68,6 +66,9 @@ export const uiTextToFormattedMessage = (
           ...accumulator,
           [key]: value,
           [key + "_list"]: intl.formatList<string>(value),
+          // Allows templates to drop whole sentences for empty lists via
+          // ICU plural arguments, e.g. {foo_count, plural, =0 {} other {...}}.
+          [key + "_count"]: value.length,
         }
       } else if (key.endsWith("_unix")) {
         if (typeof value === "number") {
@@ -88,6 +89,7 @@ export const uiTextToFormattedMessage = (
             [key + "_until_minutes"]: Math.ceil(
               (value - new Date().getTime() / 1000) / 60,
             ).toFixed(0),
+            [key + "_until_relative"]: formatRelativeUntil(value, intl),
           }
         }
       } else if (key === "property") {
@@ -112,16 +114,32 @@ export const uiTextToFormattedMessage = (
   )
 
   if (isKratosMessageId(id)) {
-    const hasEmptyArrayContext = Object.values(context).some(
-      (v) => Array.isArray(v) && v.length === 0,
-    )
-    if (hasEmptyArrayContext) {
-      return text
-    }
     return intl.formatMessage(kratosMessages[id], contextInjectedMessage)
   }
 
   return text
+}
+
+/**
+ * Formats the time until a Unix timestamp as a relative time, for example
+ * "in 5 minutes". The wait rounds up to the largest unit that counts at least
+ * two, and a timestamp in the past formats as "now".
+ */
+function formatRelativeUntil(unixSeconds: number, intl: IntlShape) {
+  const seconds = Math.max(0, Math.ceil(unixSeconds - Date.now() / 1000))
+  const units = [
+    ["day", 24 * 60 * 60],
+    ["hour", 60 * 60],
+    ["minute", 60],
+  ] as const
+  for (const [unit, size] of units) {
+    if (seconds >= 2 * size) {
+      return intl.formatRelativeTime(Math.ceil(seconds / size), unit, {
+        numeric: "auto",
+      })
+    }
+  }
+  return intl.formatRelativeTime(seconds, "second", { numeric: "auto" })
 }
 
 export function resolvePlaceholder(
@@ -139,9 +157,7 @@ export function resolvePlaceholder(
   )
   if (isDynamicText(text)) {
     // The forms.* ids are an opt-in hook for custom translations and exist in
-    // no bundled locale. Only ask react-intl for defined ids — formatMessage
-    // on a missing id logs a MISSING_TRANSLATION console error on every
-    // non-default locale. Check the value, not key presence: merged custom
+    // no bundled locale. Check the value, not key presence: merged custom
     // translations can hold undefined, which react-intl also treats as missing.
     const msg = {
       id: `forms.input.placeholder.${text.context.name}`,

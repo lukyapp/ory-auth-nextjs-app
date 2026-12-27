@@ -13,7 +13,7 @@ const envSchema = z
   .object({
     AUTH_FLOW_SECRET: z.string().min(32, 'AUTH_FLOW_SECRET must contain at least 32 characters'),
     NEXT_PUBLIC_ORY_SDK_URL: httpUrl,
-    NEXT_PUBLIC_SITE_URL: optionalHttpUrl,
+    NEXT_PUBLIC_SITE_URL: httpUrl,
     ORY_PROJECT_API_TOKEN: z.string().optional(),
     ORY_SDK_URL: httpUrl,
     ORY_HYDRA_ADMIN_URL: httpUrl,

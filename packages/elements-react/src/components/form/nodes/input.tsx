@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
 import {
   UiNodeGroupEnum,
   UiNodeInputAttributes,
@@ -11,6 +9,7 @@ import {
 import { ReactNode, useEffect, useRef } from "react"
 import { useFormContext } from "react-hook-form"
 import { useComponents } from "../../../context"
+import { resendCodeLabelId } from "../../../util/nodes"
 import { triggerToWindowCall } from "../../../util/ui"
 import { UiNodeInput } from "../../../util/utilFixSDKTypesHelper"
 import { NodeButton } from "./node-button"
@@ -38,7 +37,7 @@ export const NodeInput = ({
     //
     ...attrs
   } = attributes
-  const isResendNode = node.meta.label?.id === 1070008
+  const isResendNode = node.meta.label?.id === resendCodeLabelId
   const isScreenSelectionNode =
     "name" in node.attributes && node.attributes.name === "screen"
 
@@ -75,7 +74,9 @@ export const NodeInput = ({
       return <NodeButton node={node} />
     }
     case UiNodeInputAttributesTypeEnum.DatetimeLocal:
-      throw new Error("Not implemented")
+      throw new Error(
+        "[@ory/elements-react] Input nodes of type `datetime-local` are not implemented. Remove the field from the flow or report the use case at https://github.com/ory/elements/issues.",
+      )
     case UiNodeInputAttributesTypeEnum.Checkbox:
       if (
         node.group === "oauth2_consent" &&

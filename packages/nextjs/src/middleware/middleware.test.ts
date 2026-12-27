@@ -1,7 +1,11 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-import { OryMiddlewareOptions, proxyRequest } from "./middleware"
+import {
+  createOryMiddleware,
+  OryMiddlewareOptions,
+  proxyRequest,
+} from "./middleware"
 import { NextRequest, NextResponse } from "next/server"
 
 function stringToReadableStream(input: string): ReadableStream<Uint8Array> {
@@ -115,7 +119,7 @@ describe("proxyRequest", () => {
 
     expect(response).toBeInstanceOf(NextResponse)
     expect(response?.headers.get("set-cookie")).toEqual(
-      "session=a; Domain=localhost; Path=/; HttpOnly",
+      "session=a; Path=/; HttpOnly",
     )
     expect(response?.headers.get("content-type")).toBe("application/json")
   })
@@ -262,6 +266,242 @@ describe("proxyRequest", () => {
     expect(got).toEqual("")
   })
 
+  describe("proxy marker", () => {
+    const marker = (response: Response) =>
+      response.headers.get("x-middleware-request-x-ory-proxy")
+
+    it("marks a pass-through request for a trusted origin", async () => {
+      const request = createMockRequest("http://localhost:3000/login", {
+        headers: new Headers({ host: "localhost:3000" }),
+      })
+
+      const response = await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost:3000"],
+      })
+
+      expect(marker(response)).toBe("1")
+    })
+
+    it("marks a pass-through request for an untrusted origin as untrusted", async () => {
+      const request = createMockRequest("http://127.0.0.1:3000/login", {
+        headers: new Headers({ host: "127.0.0.1:3000" }),
+      })
+
+      const response = await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost:3000"],
+      })
+
+      expect(marker(response)).toBe("untrusted-origin")
+    })
+
+    it("replaces a marker the client sent", async () => {
+      const request = createMockRequest("http://localhost:3000/login", {
+        headers: new Headers({
+          host: "app.example.org",
+          "x-ory-proxy": "1",
+        }),
+      })
+
+      const response = await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost:3000"],
+      })
+
+      expect(marker(response)).toBe("untrusted-origin")
+    })
+
+    it("checks the trusted origin with the scheme the page sees", async () => {
+      const request = createMockRequest("http://localhost:3000/login", {
+        headers: new Headers({
+          host: "localhost:3000",
+          "x-forwarded-proto": "https",
+        }),
+      })
+
+      const response = await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost:3000"],
+      })
+
+      expect(marker(response)).toBe("untrusted-origin")
+    })
+
+    it("keeps the other request headers", async () => {
+      const request = createMockRequest("http://localhost:3000/login", {
+        headers: new Headers({ host: "localhost:3000", cookie: "a=b" }),
+      })
+
+      const response = await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost:3000"],
+      })
+
+      expect(response.headers.get("x-middleware-request-cookie")).toBe("a=b")
+    })
+
+    it("does not send the marker to Ory or set it on proxied responses", async () => {
+      const fetch = jest
+        .fn()
+        .mockResolvedValue(new Response("", { status: 200 }))
+      global.fetch = fetch
+      const request = createMockLoginRequest(undefined, { "x-ory-proxy": "1" })
+
+      const response = await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost"],
+      })
+
+      const fetchArgs = fetch.mock.calls[0][1]
+      expect(fetchArgs.headers.has("x-ory-proxy")).toBe(false)
+      expect(response.headers.has("x-middleware-override-headers")).toBe(false)
+      expect(marker(response)).toBeNull()
+    })
+  })
+
+  describe("trustedOrigins", () => {
+    afterEach(() => {
+      delete process.env["ORY_PROJECT_API_TOKEN"]
+    })
+
+    it("signs the base URL rewrite when the request origin matches a string entry", async () => {
+      process.env["ORY_PROJECT_API_TOKEN"] = "ory_pat_test"
+      const request = createMockLoginRequest()
+      const fetch = jest
+        .fn()
+        .mockResolvedValue(new Response("", { status: 200 }))
+      global.fetch = fetch
+
+      await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost"],
+      })
+
+      const fetchArgs = fetch.mock.calls[0][1]
+      expect(fetchArgs.headers.get("Ory-Base-URL-Rewrite")).toBe(
+        "http://localhost",
+      )
+      expect(fetchArgs.headers.get("Ory-Base-URL-Rewrite-Token")).toBe(
+        "ory_pat_test",
+      )
+    })
+
+    it("signs the base URL rewrite with the scheme the page sees", async () => {
+      const request = createMockLoginRequest(undefined, {
+        "x-forwarded-proto": "https",
+      })
+      const fetch = jest
+        .fn()
+        .mockResolvedValue(new Response("", { status: 200 }))
+      global.fetch = fetch
+
+      await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["https://localhost"],
+      })
+
+      const fetchArgs = fetch.mock.calls[0][1]
+      expect(fetchArgs.headers.get("Ory-Base-URL-Rewrite")).toBe(
+        "https://localhost",
+      )
+    })
+
+    it("omits both rewrite headers for an untrusted host but still rewrites the response for the requester", async () => {
+      process.env["ORY_PROJECT_API_TOKEN"] = "ory_pat_test"
+      const request = createMockLoginRequest(undefined, {
+        host: "attacker.example",
+      })
+      const fetch = jest.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            action:
+              "https://playground.projects.oryapis.com/self-service/login",
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      )
+      global.fetch = fetch
+
+      const response = await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://localhost"],
+      })
+
+      expect(fetch).toHaveBeenCalled()
+      const fetchArgs = fetch.mock.calls[0][1]
+      expect(fetchArgs.headers.has("Ory-Base-URL-Rewrite")).toBe(false)
+      expect(fetchArgs.headers.has("Ory-Base-URL-Rewrite-Token")).toBe(false)
+
+      const body = await response?.text()
+      expect(body).toEqual(
+        JSON.stringify({
+          action: "http://attacker.example/self-service/login",
+        }),
+      )
+    })
+
+    it("signs the base URL rewrite when the request origin matches a glob", async () => {
+      const request = createMockLoginRequest(undefined, {
+        host: "pr-7.preview.example.com",
+      })
+      const fetch = jest
+        .fn()
+        .mockResolvedValue(new Response("", { status: 200 }))
+      global.fetch = fetch
+
+      await proxyRequest(request, {
+        ...createOptions(),
+        trustedOrigins: ["http://pr-*.preview.example.com"],
+      })
+
+      const fetchArgs = fetch.mock.calls[0][1]
+      expect(fetchArgs.headers.get("Ory-Base-URL-Rewrite")).toBe(
+        "http://pr-7.preview.example.com",
+      )
+    })
+
+    it("omits the rewrite headers when trustedOrigins is unset", async () => {
+      process.env["ORY_PROJECT_API_TOKEN"] = "ory_pat_test"
+      const request = createMockLoginRequest(undefined, {
+        host: "attacker.example",
+      })
+      const fetch = jest
+        .fn()
+        .mockResolvedValue(new Response("", { status: 200 }))
+      global.fetch = fetch
+
+      await proxyRequest(request, createOptions())
+
+      const fetchArgs = fetch.mock.calls[0][1]
+      expect(fetchArgs.headers.has("Ory-Base-URL-Rewrite")).toBe(false)
+      expect(fetchArgs.headers.has("Ory-Base-URL-Rewrite-Token")).toBe(false)
+    })
+  })
+
+  it("forwards the origin and fetch metadata headers to the upstream request", async () => {
+    const request = createMockLoginRequest("/self-service/login", {
+      origin: "http://localhost",
+      "sec-fetch-site": "same-origin",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-user": "?1",
+      "sec-ch-ua": '"Chromium";v="130"',
+    })
+    const fetch = jest.fn().mockResolvedValue(new Response("", { status: 200 }))
+    global.fetch = fetch
+
+    await proxyRequest(request, createOptions())
+
+    const upstreamHeaders: Headers = fetch.mock.calls[0][1].headers
+    expect(upstreamHeaders.get("origin")).toBe("http://localhost")
+    expect(upstreamHeaders.get("sec-fetch-site")).toBe("same-origin")
+    expect(upstreamHeaders.get("sec-fetch-mode")).toBe("cors")
+    expect(upstreamHeaders.get("sec-fetch-dest")).toBe("empty")
+    expect(upstreamHeaders.get("sec-fetch-user")).toBe("?1")
+    expect(upstreamHeaders.has("sec-ch-ua")).toBe(false)
+  })
+
   it("preserves additional forwarded headers", async () => {
     const request = createMockLoginRequest(undefined, {
       "x-custom-header": "test-value",
@@ -288,5 +528,36 @@ describe("proxyRequest", () => {
 
     const body = await response?.text()
     expect(body).toEqual("http://localhost/self-service/login")
+  })
+})
+
+describe("createOryMiddleware", () => {
+  it("throws at construction when trustedOrigins is not configured", () => {
+    expect(() => createOryMiddleware({})).toThrow("trustedOrigins")
+  })
+
+  it("throws when trustedOrigins is an empty list", () => {
+    expect(() => createOryMiddleware({ trustedOrigins: [] })).toThrow(
+      "trustedOrigins",
+    )
+  })
+
+  it("throws at construction for an entry that is not an origin", () => {
+    expect(() =>
+      createOryMiddleware({ trustedOrigins: ["localhost:3000"] }),
+    ).toThrow(/^\[@ory\/nextjs\] /)
+  })
+
+  it("throws at construction for a RegExp entry", () => {
+    const entry = /^http:\/\/localhost:3000$/ as unknown as string
+    expect(() => createOryMiddleware({ trustedOrigins: [entry] })).toThrow(
+      /^\[@ory\/nextjs\] `trustedOrigins` accepts only strings/,
+    )
+  })
+
+  it("does not throw when trustedOrigins is configured", () => {
+    expect(() =>
+      createOryMiddleware({ trustedOrigins: ["https://app.example.com"] }),
+    ).not.toThrow()
   })
 })

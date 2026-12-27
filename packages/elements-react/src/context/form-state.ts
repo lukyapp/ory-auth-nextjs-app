@@ -1,12 +1,11 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
 import { FlowType, UiNode, UiNodeGroupEnum } from "@ory/client-fetch"
-import { useReducer, useState } from "react"
+import { Dispatch, useMemo, useReducer } from "react"
 import { isChoosingMethod } from "../components/card/two-step/utils"
 import { OryFlowContainer } from "../util"
+import { OryRecoveryCodesUsage } from "../util/recovery-codes"
 import { hasSingleSignOnNodes, visibleAuthMethodGroups } from "../util/ui"
 
 /**
@@ -38,11 +37,27 @@ export type FormStateMethodActive = {
   current: "method_active"
   method: UiNodeGroupEnum
 }
+/**
+ * Represents the state of the form after a login with a backup recovery code
+ * that left few codes. The login succeeded, and the user is reminded to
+ * generate new codes before the login's redirect is followed.
+ *
+ * The `usage` field holds how many codes are left. `onContinue` follows the
+ * login's redirect.
+ * @inline
+ * @hidden
+ */
+export type FormStateRecoveryCodesReminder = {
+  current: "recovery_codes_reminder"
+  usage: OryRecoveryCodesUsage
+  onContinue: () => void
+}
 
 type FlowFormState =
   | FormStateSelectMethod
   | FormStateProvideIdentifier
   | FormStateMethodActive
+  | FormStateRecoveryCodesReminder
   | { current: "success_screen" }
   | { current: "settings" }
 
@@ -59,12 +74,13 @@ type CommonFormStateProperties = {
  * - `select_method`: The user is selecting an authentication method.
  * - `provide_identifier`: The user is providing an identifier (e.g., email or username).
  * - `method_active`: An authentication method is active, and the user is interacting with it.
+ * - `recovery_codes_reminder`: A login with a backup recovery code succeeded, and few codes are left (only used in the login flow).
  * - `success_screen`: The flow has successfully completed (only used in the verification flow).
  * - `settings`: The user is in the settings flow.
  *
  * In addition, it includes a common properties:
  * - `isSubmitting`: A boolean indicating whether the form is currently being submitted.
- * - `isReady`: A boolean indicating whether the form is ready.
+ * - `isReady`: A boolean indicating that no input group reported `form_input_loading` without a matching `form_input_ready`.
  */
 export type FormState = FlowFormState & CommonFormStateProperties
 
@@ -101,9 +117,26 @@ export type FormStateAction =
       /**
        * Action to clear the active authentication method.
        * This action is dispatched when the user wants to clear the currently active method
-       * and return to the method selection state.
+       * and return to the screen the flow implies without an active method:
+       * the method selection, or the identifier input of an identifier-first login.
        */
       type: "action_clear_active_method"
+    }
+  | {
+      /**
+       * Action to remind the user to generate new backup recovery codes.
+       * This action is dispatched after a login with a backup recovery code that left few codes,
+       * instead of following the login's redirect. It ends the submission.
+       */
+      type: "action_show_recovery_codes_reminder"
+      /**
+       * How many backup recovery codes are left.
+       */
+      usage: OryRecoveryCodesUsage
+      /**
+       * Follows the login's redirect.
+       */
+      onContinue: () => void
     }
   | {
       /**
@@ -155,11 +188,24 @@ export type FormStateAction =
        */
       type: "page_redirect"
     }
+  | {
+      /**
+       * Action to indicate that a page redirect will not necessarily unload the page.
+       * This action is dispatched after a redirect to Apple's native Sign in with Apple sheet,
+       * which leaves the page as it is when the user cancels the sheet. It ends the submission
+       * that the page redirect kept in the submitting state.
+       */
+      type: "page_redirect_end"
+    }
 
 function findMethodWithMessage(nodes?: UiNode[]) {
   return nodes
     ?.filter((n) => !["default", "identifier_first"].includes(n.group))
     ?.find((node) => node.messages?.length > 0)
+}
+
+function isLinkingAccounts(flow: OryFlowContainer) {
+  return flow.flow.ui.messages?.some((m) => m.id === 1010016)
 }
 
 function parseStateFromFlow(flow: OryFlowContainer): FlowFormState {
@@ -173,8 +219,7 @@ function parseStateFromFlow(flow: OryFlowContainer): FlowFormState {
         return { current: "method_active", method: "code" }
       } else if (methodWithMessage) {
         return { current: "method_active", method: methodWithMessage.group }
-      } else if (flow.flow.ui.messages?.some((m) => m.id === 1010016)) {
-        // Account linking edge case
+      } else if (isLinkingAccounts(flow)) {
         return { current: "select_method" }
       } else if (
         flow.flow.active &&
@@ -216,10 +261,124 @@ function parseStateFromFlow(flow: OryFlowContainer): FlowFormState {
     case FlowType.OAuth2Consent:
       return { current: "method_active", method: "oauth2_consent" }
   }
-  console.warn(
-    `[Ory/Elements React] Encountered an unknown form state on ${flow.flowType} flow with ID ${flow.flow.id}`,
+  throw new Error(
+    `[@ory/elements-react] Unknown form state on ${flow.flowType} flow with ID ${flow.flow.id}. The flow is in a state this version of Ory Elements cannot render. Upgrade \`@ory/elements-react\`, and report the flow at https://github.com/ory/elements/issues if the error persists.`,
   )
-  throw new Error("Unknown form state")
+}
+
+function parseStateWithoutActiveMethod(flow: OryFlowContainer): FlowFormState {
+  if (
+    (flow.flowType === FlowType.Login ||
+      flow.flowType === FlowType.Registration) &&
+    !isChoosingMethod(flow) &&
+    !isLinkingAccounts(flow)
+  ) {
+    return { current: "provide_identifier" }
+  }
+  return { current: "select_method" }
+}
+
+type FormLifecycle = {
+  isSubmitting: boolean
+  isRedirecting: boolean
+  loadingInputs: readonly UiNodeGroupEnum[]
+}
+
+export type FormStateMachine = {
+  flow: OryFlowContainer
+  screen: FlowFormState
+  selectedMethod?: UiNodeGroupEnum
+  lifecycle: FormLifecycle
+}
+
+export function initFormStateMachine(flow: OryFlowContainer): FormStateMachine {
+  return {
+    flow,
+    screen: parseStateFromFlow(flow),
+    lifecycle: { isSubmitting: false, isRedirecting: false, loadingInputs: [] },
+  }
+}
+
+function withLifecycle(
+  state: FormStateMachine,
+  lifecycle: Partial<FormLifecycle>,
+): FormStateMachine {
+  return { ...state, lifecycle: { ...state.lifecycle, ...lifecycle } }
+}
+
+export function formStateReducer(
+  state: FormStateMachine,
+  action: FormStateAction,
+): FormStateMachine {
+  switch (action.type) {
+    case "action_flow_update":
+      if (state.selectedMethod) {
+        return {
+          ...withLifecycle(state, { loadingInputs: [] }),
+          flow: action.flow,
+          screen: { current: "method_active", method: state.selectedMethod },
+        }
+      }
+      return {
+        ...state,
+        flow: action.flow,
+        screen: parseStateFromFlow(action.flow),
+      }
+    case "action_select_method":
+      return {
+        ...state,
+        selectedMethod: action.method,
+        screen: { current: "method_active", method: action.method },
+      }
+    case "action_clear_active_method":
+      return {
+        ...state,
+        selectedMethod: undefined,
+        screen: parseStateWithoutActiveMethod(state.flow),
+      }
+    case "action_show_recovery_codes_reminder":
+      return {
+        ...withLifecycle(state, { isSubmitting: false, isRedirecting: false }),
+        screen: {
+          current: "recovery_codes_reminder",
+          usage: action.usage,
+          onContinue: action.onContinue,
+        },
+      }
+    case "form_input_loading":
+      if (state.lifecycle.loadingInputs.includes(action.group)) {
+        return state
+      }
+      return withLifecycle(state, {
+        loadingInputs: [...state.lifecycle.loadingInputs, action.group],
+      })
+    case "form_input_ready":
+      return withLifecycle(state, {
+        loadingInputs: state.lifecycle.loadingInputs.filter(
+          (group) => group !== action.input,
+        ),
+      })
+    case "form_submit_start":
+      return withLifecycle(state, { isSubmitting: true })
+    case "form_submit_end":
+      // A redirect unloads the page, so the form stays submitting until it does.
+      return withLifecycle(state, {
+        isSubmitting: state.lifecycle.isRedirecting,
+      })
+    case "page_redirect":
+      return withLifecycle(state, { isSubmitting: true, isRedirecting: true })
+    case "page_redirect_end":
+      return withLifecycle(state, { isSubmitting: false, isRedirecting: false })
+  }
+  return state
+}
+
+function toFormState({ screen, lifecycle }: FormStateMachine): FormState {
+  return {
+    ...screen,
+    isReady: lifecycle.loadingInputs.length === 0,
+    isSubmitting: lifecycle.isSubmitting,
+  }
 }
 
 /**
@@ -232,96 +391,14 @@ function parseStateFromFlow(flow: OryFlowContainer): FlowFormState {
  * @param flow - The flow container that contains the flow data.
  * @returns a tuple containing the current form state and a dispatch function to update the state.
  */
-export function useFormStateReducer(flow: OryFlowContainer) {
-  const action = parseStateFromFlow(flow)
-  const [selectedMethod, setSelectedMethod] = useState<
-    UiNodeGroupEnum | undefined
-  >()
-  const [isRedirecting, setRedirecting] = useState(false)
-  const [loadingInputs, setLoadingInputs] = useState<Set<UiNodeGroupEnum>>(
-    new Set(),
+export function useFormStateReducer(
+  flow: OryFlowContainer,
+): [FormState, Dispatch<FormStateAction>] {
+  const [machine, dispatch] = useReducer(
+    formStateReducer,
+    flow,
+    initFormStateMachine,
   )
-
-  const formStateReducer = (
-    state: FormState,
-    action: FormStateAction,
-  ): FormState => {
-    switch (action.type) {
-      case "action_flow_update": {
-        if (selectedMethod) {
-          setLoadingInputs(new Set())
-          return {
-            current: "method_active",
-            method: selectedMethod,
-            isReady: state.isReady,
-            isSubmitting: state.isSubmitting,
-          }
-        }
-        const flowFormState = parseStateFromFlow(action.flow)
-        return {
-          ...flowFormState,
-          isReady: state.isReady,
-          isSubmitting: state.isSubmitting,
-        }
-      }
-      case "action_select_method": {
-        setSelectedMethod(action.method)
-        return {
-          current: "method_active",
-          method: action.method,
-          isReady: state.isReady,
-          isSubmitting: state.isSubmitting,
-        }
-      }
-      case "action_clear_active_method": {
-        return {
-          current: "select_method",
-          isReady: state.isReady,
-          isSubmitting: state.isSubmitting,
-        }
-      }
-      case "form_input_loading":
-        setLoadingInputs((prev) => new Set(prev).add(action.group))
-        return {
-          ...state,
-          isReady: false,
-          isSubmitting: state.isSubmitting,
-        }
-      case "form_input_ready": {
-        const newLoadingInputs = new Set(loadingInputs)
-        newLoadingInputs.delete(action.input)
-        setLoadingInputs(newLoadingInputs)
-        return {
-          ...state,
-          isReady: newLoadingInputs.size === 0,
-          isSubmitting: state.isSubmitting,
-        }
-      }
-      case "form_submit_start":
-        return {
-          ...state,
-          isSubmitting: true,
-        }
-      case "form_submit_end":
-        return {
-          ...state,
-          // If we ever dispatched a page redirect, we want to keep the submitting state true
-          // This is because the page will redirect/is redirecting to a potentially slow loading external page.
-          isSubmitting: isRedirecting,
-        }
-      case "page_redirect":
-        setRedirecting(true)
-        return {
-          ...state,
-          isSubmitting: true,
-        }
-    }
-    return state
-  }
-
-  return useReducer(formStateReducer, {
-    ...action,
-    isReady: true,
-    isSubmitting: false,
-  })
+  const formState = useMemo(() => toFormState(machine), [machine])
+  return [formState, dispatch]
 }

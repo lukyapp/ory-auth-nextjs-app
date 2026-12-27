@@ -485,4 +485,171 @@ describe("constructCardHeaderText", () => {
       expect(res.result.current.messageId).toBeUndefined()
     })
   })
+
+  describe("recovery codes reminder after a backup-code login", () => {
+    function reminderHeader(remaining: number) {
+      return renderHook(
+        () =>
+          useCardHeaderText(
+            {
+              nodes: [aal2Nodes.lookup_secret],
+              action: "",
+              method: "POST",
+              messages: [],
+            },
+            {
+              flowType: FlowType.Login,
+              flow: { refresh: false, requested_aal: "aal2" },
+              formState: {
+                current: "recovery_codes_reminder",
+                usage: { remaining, total: 12 },
+                onContinue: () => {},
+                isReady: true,
+                isSubmitting: false,
+              },
+            },
+          ),
+        { wrapper: wrapper("en") },
+      ).result.current
+    }
+
+    test("should warn about low backup codes with 2 codes left", () => {
+      expect(reminderHeader(2)).toEqual({
+        title: "You're running low on backup codes",
+        description:
+          "You have 2 backup recovery codes left. Generate new ones so you don't get locked out of your account.",
+      })
+    })
+
+    test("should use the singular with 1 code left", () => {
+      expect(reminderHeader(1)).toEqual({
+        title: "You're running low on backup codes",
+        description:
+          "You have 1 backup recovery code left. Generate new ones so you don't get locked out of your account.",
+      })
+    })
+
+    test("should say the last code was used with 0 codes left", () => {
+      expect(reminderHeader(0)).toEqual({
+        title: "That was your last backup code",
+        description:
+          "You have no backup recovery codes left. Generate new ones so you don't get locked out of your account.",
+      })
+    })
+  })
+
+  describe("verification code-sent message follows the delivery channel", () => {
+    test("should use the phone message when the SMS code-sent message is present", () => {
+      const res = renderHook(
+        () =>
+          useCardHeaderText(
+            {
+              nodes: [code],
+              action: "",
+              method: "POST",
+              messages: [
+                {
+                  id: 1080004,
+                  type: UiTextTypeEnum.Info,
+                  text: "ignored — looked up by id",
+                },
+              ],
+            },
+            { flowType: FlowType.Verification },
+          ),
+        { wrapper: wrapper("en") },
+      )
+      expect(res.result.current).toEqual({
+        title: "Verify your account",
+        description:
+          "A text message containing a verification code has been sent to the phone number you provided. If you have not received a text message, check the spelling of the number and make sure to use the number you registered with.",
+        messageId: "1080004",
+      })
+    })
+
+    test("should use the email message when the email code-sent message is present", () => {
+      const res = renderHook(
+        () =>
+          useCardHeaderText(
+            {
+              nodes: [code],
+              action: "",
+              method: "POST",
+              messages: [
+                {
+                  id: 1080003,
+                  type: UiTextTypeEnum.Info,
+                  text: "ignored — looked up by id",
+                },
+              ],
+            },
+            { flowType: FlowType.Verification },
+          ),
+        { wrapper: wrapper("en") },
+      )
+      expect(res.result.current).toEqual({
+        title: "Verify your account",
+        description:
+          "An email containing a verification code has been sent to the email address you provided. If you have not received an email, check the spelling of the address and make sure to use the address you registered with.",
+        messageId: "1080003",
+      })
+    })
+  })
+})
+
+describe("consent header for a client resolved from a metadata document", () => {
+  const header = (client: Record<string, unknown>) =>
+    renderHook(
+      () =>
+        useCardHeaderText(
+          { nodes: [], action: "", method: "", messages: [] },
+          {
+            flowType: FlowType.OAuth2Consent,
+            flow: {
+              consent_request: { challenge: "consent-challenge", client },
+              session: {
+                id: "session-id",
+                identity: {
+                  id: "identity-id",
+                  schema_id: "default",
+                  schema_url: "https://example.com/schema",
+                  traits: { email: "user@example.com" },
+                },
+              },
+            },
+          },
+        ),
+      { wrapper: wrapper("en") },
+    ).result.current
+
+  test("names the host serving the document", () => {
+    const text = header({
+      client_id: "https://chatgpt.com/oauth/codex/abc/client.json",
+      client_name: "Codex",
+    })
+    expect(text.title).toBe("Authorize Codex")
+    expect(text.description).toBe(
+      "An application served from chatgpt.com wants to access information associated with your account user@example.com.",
+    )
+  })
+
+  test("falls back to the host when the document names no client", () => {
+    const text = header({
+      client_id: "https://chatgpt.com/oauth/codex/abc/client.json",
+    })
+    expect(text.title).toBe("Authorize chatgpt.com")
+  })
+
+  test("names no host for a client with a plain http ID", () => {
+    const text = header({
+      client_id: "http://app.example.com/client.json",
+      client_name: "Example",
+    })
+    expect(text.title).toBe("Authorize Example")
+    expect(text.description).not.toContain("app.example.com")
+  })
+
+  test("falls back to the client ID for a stored client without a name", () => {
+    expect(header({ client_id: "abcd" }).title).toBe("Authorize abcd")
+  })
 })

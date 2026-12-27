@@ -1,16 +1,19 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
 import { FlowType, UiNode, UiNodeGroupEnum } from "@ory/client-fetch"
 import { PropsWithChildren, useEffect, useRef } from "react"
 import { FormProvider, useForm } from "react-hook-form"
 import { useOryFlow } from "../../context"
-import { computeDefaultValues, resolveLoginHint } from "./form-helpers"
+import {
+  computeDefaultValues,
+  resolveLoginHint,
+  resolveRecoveryPrefill,
+} from "./form-helpers"
 import { useOryFormResolver } from "./form-resolver"
 import { isNodeVisible } from "../../util/ui"
 import { isUiNodeInput } from "../../util"
+import { readLastIdentifier } from "../../util/lastIdentifier"
 
 function pickAutofocusField(nodes: UiNode[]) {
   const node = nodes.find((node) => {
@@ -56,11 +59,21 @@ export function OryFormProvider({
     resolver: useOryFormResolver(),
   })
 
+  // Browser storage is invisible to the server, so the last typed identifier
+  // is applied after mount to keep server and hydrated markup identical.
   useEffect(() => {
-    if (
-      !flowContainer.formState.isReady ||
-      flowContainer.flowType === FlowType.Settings
-    ) {
+    if (flowContainer.flowType !== FlowType.Recovery) {
+      return
+    }
+    const prefill = resolveRecoveryPrefill(defaultNodes, readLastIdentifier())
+    if (prefill) {
+      methods.setValue(prefill.name, prefill.value)
+    }
+  }, [flowContainer.flowType, defaultNodes, methods])
+
+  const isHydrated = methods.formState.isReady
+  useEffect(() => {
+    if (!isHydrated || flowContainer.flowType === FlowType.Settings) {
       return
     }
     const field = pickAutofocusField(defaultNodes)
@@ -75,7 +88,7 @@ export function OryFormProvider({
       })
     }
   }, [
-    flowContainer.formState.isReady,
+    isHydrated,
     flowContainer.flowType,
     methods.setFocus,
     defaultNodes,

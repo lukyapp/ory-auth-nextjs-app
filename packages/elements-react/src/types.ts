@@ -11,6 +11,7 @@ import {
 import {
   ComponentPropsWithoutRef,
   FormEventHandler,
+  HTMLAttributes,
   MouseEventHandler,
   PropsWithChildren,
 } from "react"
@@ -41,6 +42,12 @@ export type OryNodeButtonProps = {
   isSubmitting: boolean
 
   buttonProps: OryNodeButtonButtonProps
+
+  /**
+   * Whether the button is the primary or a secondary action. When undefined,
+   * the theme decides from the node.
+   */
+  intent?: "primary" | "secondary"
 }
 
 /**
@@ -53,6 +60,14 @@ export type OryNodeSsoButtonProps = {
   provider: string
   isSubmitting: boolean
   buttonProps: OryNodeButtonButtonProps
+  /**
+   * Whether the user chose this provider last time on this device. Ory
+   * Elements records the choice when the browser leaves for the provider, so
+   * it doesn't tell whether that sign-in succeeded. Only `true` in login flows
+   * when `show_last_used_method` is on in the project configuration. Custom
+   * components may ignore it.
+   */
+  isLastUsed?: boolean
 }
 
 export type OryNodeAnchorProps = {
@@ -149,6 +164,7 @@ export type OryNodeInputInputProps = {
   disabled?: boolean
   type: string
   autoComplete?: string
+  inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"]
   maxLength?: number
   placeholder: string
 }
@@ -189,6 +205,14 @@ export type OryNodeConsentScopeCheckboxProps = {
     checked: boolean
     value: string
   }
+}
+
+export type OryNodeConsentResourceProps = {
+  node: UiNodeText
+  /**
+   * The RFC 8707 resource indicator, usually an absolute URI.
+   */
+  resource: string
 }
 
 export type OryFormSectionContentProps = PropsWithChildren<{

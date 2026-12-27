@@ -12,14 +12,18 @@ import {
   getLoginFlow,
   getRecoveryFlow,
   getRegistrationFlow,
+  getSettingsFlow,
   getVerificationFlow,
 } from "."
 import { QueryParams } from "../types"
 import { serverSideFrontendClient } from "./client"
-import { getPublicUrl } from "./utils"
+import { getOryBaseUrl } from "./ory-url"
+
+jest.mock("./ory-url", () => ({
+  getOryBaseUrl: jest.fn(),
+}))
 
 jest.mock("./utils", () => ({
-  getPublicUrl: jest.fn(),
   toFlowParams: jest.fn().mockImplementation((params: QueryParams) => params),
   startNewFlow: jest.requireActual("./utils").startNewFlow,
   toGetFlowParameter: jest
@@ -33,6 +37,7 @@ jest.mock("./client", () => ({
     getRegistrationFlowRaw: jest.fn(),
     getRecoveryFlowRaw: jest.fn(),
     getVerificationFlowRaw: jest.fn(),
+    getSettingsFlowRaw: jest.fn(),
   }),
 }))
 
@@ -77,13 +82,18 @@ const config = {
 }
 
 beforeEach(() => {
-  ;(getPublicUrl as jest.Mock).mockResolvedValue("https://example.com")
   jest.clearAllMocks()
+  ;(getOryBaseUrl as jest.Mock).mockResolvedValue("https://example.com")
   process.env["NEXT_PUBLIC_ORY_SDK_URL"] = "https://ory.sh/"
   ;(handleFlowError as jest.Mock).mockReturnValue(async () => {})
 })
 
 const testCases = [
+  {
+    fn: getSettingsFlow,
+    flowType: FlowType.Settings,
+    m: serverSideFrontendClient().getSettingsFlowRaw,
+  },
   {
     fn: getLoginFlow,
     flowType: FlowType.Login,
@@ -112,7 +122,7 @@ for (const tc of testCases) {
       const queryParams = {}
       await tc.fn(config, queryParams)
       expect(redirect).toHaveBeenCalledWith(
-        `https://example.com/self-service/${tc.flowType}/browser?`,
+        `https://example.com/self-service/${tc.flowType}/browser`,
         "replace",
       )
     })
@@ -142,6 +152,50 @@ for (const tc of testCases) {
       expect(result).toEqual({
         foo: "https://example.com/a",
         bar: "https://example.com/",
+        ory_base_url: "https://example.com",
+      })
+    })
+
+    describe("when the Ory API returns no flow", () => {
+      const env = process.env
+      let warn: jest.SpyInstance
+
+      beforeEach(() => {
+        process.env = { ...env }
+        delete process.env["NEXT_PUBLIC_VERCEL_ENV"]
+        delete process.env["VERCEL_ENV"]
+        delete process.env["NEXT_PUBLIC_NODE_ENV"]
+        process.env["NODE_ENV"] = "test"
+        warn = jest.spyOn(console, "warn").mockImplementation(() => {})
+        ;(tc.m as jest.Mock).mockRejectedValue(new Error("gone"))
+      })
+
+      afterEach(() => {
+        warn.mockRestore()
+        process.env = env
+      })
+
+      test("warns with the next step", async () => {
+        const result = await tc.fn(config, { flow: "1234" })
+
+        expect(result).toBeUndefined()
+        expect(warn).toHaveBeenCalledTimes(1)
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringMatching(
+            new RegExp(
+              `^\\[@ory/nextjs\\] No ${tc.flowType} flow was returned for flow ID "1234".*NEXT_PUBLIC_ORY_SDK_URL.*https://www\\.ory\\.com/docs/`,
+            ),
+          ),
+        )
+      })
+
+      test("warns in production too", async () => {
+        process.env["NODE_ENV"] = "production"
+        process.env["VERCEL_ENV"] = "production"
+
+        await tc.fn(config, { flow: "1234" })
+
+        expect(warn).toHaveBeenCalledTimes(1)
       })
     })
 
@@ -448,7 +502,9 @@ for (const tc of testCases) {
       ;(tc.m as jest.Mock).mockRejectedValue(new Error("error"))
       const result = await tc.fn(config, queryParams)
       expect(result).toBeUndefined()
-      expect(handleFlowError).toHaveBeenCalled()
+      expect(handleFlowError).toHaveBeenCalledWith(
+        expect.objectContaining({ flowType: tc.flowType }),
+      )
     })
   })
 }

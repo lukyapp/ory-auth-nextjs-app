@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
 import { FlowType, handleFlowError, type ApiResponse } from "@ory/client-fetch"
 import { useEffect, useState } from "react"
 import { useRouter } from "next/router"
@@ -26,11 +24,13 @@ export function createUseFlowFactory<T extends Flow>(
     const onRestartFlow = handleRestartFlow(searchParams, flowType)
     const onRedirect = useOnRedirect()
 
-    const errorHandler = handleFlowError({
+    const errorHandlerOptions = {
+      flowType,
       onValidationError,
       onRestartFlow,
       onRedirect,
-    })
+    }
+    const errorHandler = handleFlowError<T>(errorHandlerOptions)
 
     const handleSetFlow = async (flow: T) => {
       setFlow(flow)

@@ -4,6 +4,7 @@
 import { UiNode, UiNodeGroupEnum } from "@ory/client-fetch"
 import { ReactNode } from "react"
 import { useComponents } from "../../../context"
+import { isRequestedResourceNode } from "../../../util/consent"
 import {
   isUiNodeAnchor,
   isUiNodeImage,
@@ -12,6 +13,7 @@ import {
   isUiNodeText,
 } from "../../../util/utilFixSDKTypesHelper"
 import { NodeInput } from "./input"
+import { NodeScript } from "./node-script"
 import { NodeRenderer } from "./renderer"
 
 export type NodeProps = {
@@ -31,6 +33,8 @@ const NodeBase = ({ node }: NodeProps): ReactNode => {
 
   if (isUiNodeImage(node)) {
     return <NodeRenderer.Image node={node} />
+  } else if (isRequestedResourceNode(node)) {
+    return <NodeRenderer.ConsentResource node={node} />
   } else if (isUiNodeText(node)) {
     return <NodeRenderer.Text node={node} />
   } else if (isUiNodeInput(node)) {
@@ -41,22 +45,7 @@ const NodeBase = ({ node }: NodeProps): ReactNode => {
     isUiNodeScript(node) &&
     !ignoredScriptGroups.includes(node.group)
   ) {
-    const {
-      crossorigin,
-      referrerpolicy,
-      node_type: _nodeType,
-      ...attributes
-    } = node.attributes
-
-    return (
-      <script
-        crossOrigin={
-          crossorigin as "anonymous" | "use-credentials" | "" | undefined
-        }
-        referrerPolicy={referrerpolicy as React.HTMLAttributeReferrerPolicy}
-        {...attributes}
-      />
-    )
+    return <NodeScript attributes={node.attributes} />
   }
   return null
 }

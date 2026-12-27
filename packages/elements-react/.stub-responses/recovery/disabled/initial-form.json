@@ -1,0 +1,9 @@
+{
+  "error": {
+    "code": 400,
+    "status": "Bad Request",
+    "request": "00000000-0000-0000-0000-000000000000",
+    "reason": "Recovery is not allowed because it was disabled.",
+    "message": "The request was malformed or contained invalid parameters"
+  }
+}

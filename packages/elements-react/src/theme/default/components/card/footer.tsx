@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import { FlowType, LoginFlow } from "@ory/client-fetch"
 import {
   ConsentFlow,
@@ -24,6 +22,8 @@ import {
   UiNodeInput,
 } from "../../../../util/utilFixSDKTypesHelper"
 import { useClientLogout } from "../../utils/logout"
+import { consentClient } from "../../utils/consent-client"
+import { isDeviceFlowConsentRequest } from "../../utils/oauth2"
 import { initFlowUrl, restartFlowUrl } from "../../utils/url"
 
 /**
@@ -294,11 +294,14 @@ function ConsentCardFooter({ flow }: ConsentCardFooterProps) {
     name: "remember",
   }) as UiNodeInput
 
+  const client = consentClient(flow.consent_request.client)
+
   return (
     <div className="flex flex-col gap-8">
       <div>
         <p className="leading-normal font-medium text-interface-foreground-default-secondary">
-          Make sure you trust {flow.consent_request.client?.client_name}
+          Make sure you trust {client.name}
+          {client.host && client.host !== client.name && ` (${client.host})`}
         </p>
         <p className="leading-normal text-interface-foreground-default-secondary">
           You may be sharing sensitive information with this site or
@@ -318,12 +321,13 @@ function ConsentCardFooter({ flow }: ConsentCardFooterProps) {
             return <Node.Button key={n.attributes.value} node={n} />
           })}
       </div>
-      <p className="text-sm">
-        <span className="text-interface-foreground-default-tertiary">
-          Authorizing will redirect to{" "}
-          {flow.consent_request.client?.client_name}
-        </span>
-      </p>
+      {!isDeviceFlowConsentRequest(flow.consent_request) && (
+        <p className="text-sm" data-testid="ory/screen/consent/redirect-notice">
+          <span className="text-interface-foreground-default-tertiary">
+            Authorizing will redirect to {client.name}
+          </span>
+        </p>
+      )}
     </div>
   )
 }

@@ -1,8 +1,6 @@
 // Copyright © 2026 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
 import { FlowError } from "@ory/client-fetch"
 import { ParsedUrlQuery } from "querystring"
 import { useEffect, useRef, useState } from "react"

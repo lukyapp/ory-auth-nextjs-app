@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import {
   FlowType,
   isUiNodeAnchorAttributes,
@@ -26,6 +24,7 @@ import {
   OryNodeButtonProps,
   OryNodeCaptchaProps,
   OryNodeCheckboxProps,
+  OryNodeConsentResourceProps,
   OryNodeConsentScopeCheckboxProps,
   OryNodeImageProps,
   OryNodeInputProps,
@@ -116,6 +115,13 @@ export type OryFlowComponents = {
      * Special version of the Input component for scopes in OAuth2 flows.
      */
     ConsentScopeCheckbox: ComponentType<OryNodeConsentScopeCheckboxProps>
+
+    /**
+     * Renders one RFC 8707 resource indicator of an OAuth2 consent request.
+     * Optional for backward compatibility: when not provided, the resource is
+     * rendered with the `Text` component.
+     */
+    ConsentResource?: ComponentType<OryNodeConsentResourceProps>
   }
   Card: {
     /**
@@ -292,7 +298,7 @@ export function OryForm({ children, onAfterSubmit }: OryFormProps) {
 
   const intl = useIntl()
 
-  const onSubmit = useOryFormSubmit(onAfterSubmit)
+  const { onSubmit, onInvalid } = useOryFormSubmit(onAfterSubmit)
 
   const hasMethods = flowContainer.flow.ui.nodes.some((node) => {
     if (isUiNodeInputAttributes(node.attributes)) {
@@ -339,7 +345,7 @@ export function OryForm({ children, onAfterSubmit }: OryFormProps) {
     <Form.Root
       action={flowContainer.flow.ui.action}
       method={flowContainer.flow.ui.method}
-      onSubmit={(e) => void methods.handleSubmit(onSubmit, console.error)(e)}
+      onSubmit={(e) => void methods.handleSubmit(onSubmit, onInvalid)(e)}
     >
       {children}
     </Form.Root>

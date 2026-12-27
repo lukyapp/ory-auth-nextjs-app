@@ -1,22 +1,22 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
-import { UiNodeInputAttributes } from "@ory/client-fetch"
 import { MouseEventHandler } from "react"
 import { useController } from "react-hook-form"
 import { triggerToWindowCall } from "../../../../util/ui"
 import { OryNodeInputInputProps } from "../../../../types"
 import { useOryFlow } from "../../../../context"
+import { useIsOryNativeSubmitBlocked } from "../../../../context/submit-gate"
+import { UiNodeInputAttributesWithOptions } from "../../../../util/utilFixSDKTypesHelper"
 
 export function useInputProps(
-  attributes: UiNodeInputAttributes,
+  attributes: UiNodeInputAttributesWithOptions,
   placeholder?: string,
 ): OryNodeInputInputProps {
   const {
     formState: { isSubmitting },
   } = useOryFlow()
+  const isNativeSubmitBlocked = useIsOryNativeSubmitBlocked()
   const controller = useController({
     name: attributes.name,
     control: undefined,
@@ -36,8 +36,12 @@ export function useInputProps(
     onClick: handleClick,
     maxLength: attributes.maxlength,
     autoComplete: attributes.autocomplete,
+    inputMode: attributes.inputmode,
     placeholder: placeholder || "",
     disabled:
-      attributes.disabled || !controller.formState.isReady || isSubmitting,
+      attributes.disabled ||
+      !controller.formState.isReady ||
+      isSubmitting ||
+      (!!attributes.onclickTrigger && isNativeSubmitBlocked),
   }
 }

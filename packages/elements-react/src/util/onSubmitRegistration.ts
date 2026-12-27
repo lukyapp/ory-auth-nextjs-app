@@ -14,6 +14,11 @@ import { replaceWindowFlowId } from "./internal"
 import { OnSubmitHandlerProps } from "./submitHandler"
 import { handleFlowError } from "./sdk-helpers"
 import { flowHasErrors } from "./flowHasErrors"
+import { forgetLastIdentifier } from "./lastIdentifier"
+import {
+  recordBeforeBrowserLocationChange,
+  recordConfirmedMethod,
+} from "./last-used-method"
 
 /**
  * Use this method to submit a registration flow. This method is used in the `onSubmit` handler of the registration form.
@@ -34,6 +39,7 @@ export async function onSubmitRegistration(
     onSuccess,
     onValidationError,
     onError,
+    onRecordLastUsedMethod,
   }: OnSubmitHandlerProps<UpdateRegistrationFlowBody>,
 ) {
   const method = String(body.method)
@@ -44,6 +50,7 @@ export async function onSubmitRegistration(
       updateRegistrationFlowBody: body,
     })
     .then(async (res) => {
+      forgetLastIdentifier()
       const body = await res.value()
 
       await onSuccess?.({
@@ -53,6 +60,8 @@ export async function onSubmitRegistration(
         session: body.session,
         flow,
       })
+
+      await recordConfirmedMethod(method, onRecordLastUsedMethod)
 
       const didContinueWith = handleContinueWith(body.continue_with, {
         onRedirect,
@@ -92,6 +101,15 @@ export async function onSubmitRegistration(
         config,
         flowType: FlowType.Registration,
         onError,
+        beforeBrowserLocationChange: async () => {
+          if (method !== "passkey" && method !== "webauthn") {
+            forgetLastIdentifier()
+          }
+          await recordBeforeBrowserLocationChange(
+            body,
+            onRecordLastUsedMethod,
+          )?.()
+        },
       }),
     )
 }

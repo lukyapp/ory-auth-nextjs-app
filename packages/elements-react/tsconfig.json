@@ -20,13 +20,18 @@
     "rootDir": ".",
     "paths": {
       "@ory/elements-react": ["./src/index.ts"],
-      "@ory/elements-react/client": ["./src/client/index.ts"]
+      "@ory/elements-react/client": ["./src/client/index.ts"],
+      "$snapshots/*": ["./.stub-responses/*"]
     }
   },
-  "exclude": ["node_modules", "dist", "**/*.spec.ts", "**/*.spec.tsx", "**/*.test.ts", "**/*.test.tsx", "src/tests"],
+  "exclude": ["node_modules", "dist"],
   "include": [
     "**/*.ts",
     "**/*.tsx",
-    "src/theme/default/assets/global.d.ts"
+    "src/theme/default/assets/global.d.ts",
+    "tsdown.config.mts",
+    "jest.config.ts",
+    "tailwind.config.ts",
+    ".storybook/**/*.{ts,tsx}"
   ]
 }

@@ -1,8 +1,6 @@
 // Copyright © 2024 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-"use client"
-
 import {
   isUiNodeInputAttributes,
   isUiNodeScriptAttributes,
@@ -20,6 +18,64 @@ import { useMemo } from "react"
 import { useGroupSorter } from "../../context/component"
 import { UiNodeInput } from "../utilFixSDKTypesHelper"
 
+const passkeyLoginTrigger = "oryPasskeyLogin"
+const passkeyAutocompleteTrigger = "oryPasskeyLoginAutocompleteInit"
+
+// Autocomplete requested before the latest passkey login must not run, or its
+// conditional request submits the form a second time.
+let passkeyLoginRequests = 0
+
+function abortPasskeyAutocomplete() {
+  const typedWindow = window as { abortPasskeyConditionalUI?: AbortController }
+  typedWindow.abortPasskeyConditionalUI?.abort(
+    "[@ory/elements-react] Canceling passkey autocomplete because a passkey login started.",
+  )
+  typedWindow.abortPasskeyConditionalUI = undefined
+}
+
+function reportPasskeyAutocompleteError(error: unknown) {
+  console.error(
+    "[@ory/elements-react] Passkey autocomplete failed to start. Passkey login with the button still works. Check the browser console for errors from Ory's WebAuthn script `/.well-known/ory/webauthn.js`.",
+    error,
+  )
+}
+
+function startPasskeyAutocomplete(init: () => unknown) {
+  const requestedAt = passkeyLoginRequests
+  const abortIfSuperseded = () => {
+    if (requestedAt !== passkeyLoginRequests) {
+      abortPasskeyAutocomplete()
+    }
+  }
+
+  let result: unknown
+  try {
+    result = init()
+  } catch (error) {
+    reportPasskeyAutocompleteError(error)
+    return
+  }
+
+  // Ory's script publishes the abort controller only after an asynchronous
+  // capability check, so a login started in between cannot abort it.
+  if (result instanceof Promise) {
+    result.finally(abortIfSuperseded).catch(reportPasskeyAutocompleteError)
+  }
+}
+
+function invokeTrigger(
+  trigger:
+    | UiNodeInputAttributesOnclickTriggerEnum
+    | UiNodeInputAttributesOnloadTriggerEnum,
+  fn: () => unknown,
+) {
+  if (trigger === passkeyAutocompleteTrigger) {
+    startPasskeyAutocomplete(fn)
+    return
+  }
+  fn()
+}
+
 export function triggerToWindowCall(
   trigger:
     | UiNodeInputAttributesOnclickTriggerEnum
@@ -30,9 +86,17 @@ export function triggerToWindowCall(
     return
   }
 
-  const fn = triggerToFunction(trigger)
+  const requestedAt = passkeyLoginRequests
+  if (trigger === passkeyLoginTrigger) {
+    passkeyLoginRequests++
+  }
+  const isSuperseded = () =>
+    trigger === passkeyAutocompleteTrigger &&
+    requestedAt !== passkeyLoginRequests
+
+  const fn = windowTrigger(trigger)
   if (fn) {
-    fn()
+    invokeTrigger(trigger, fn)
     return
   }
 
@@ -40,18 +104,22 @@ export function triggerToWindowCall(
   let i = 0
   const ms = 100
   const interval = setInterval(() => {
+    if (isSuperseded()) {
+      clearInterval(interval)
+      return
+    }
     i++
     if (i > 100) {
       clearInterval(interval)
       throw new Error(
-        "Unable to load Ory's WebAuthn script. Is it being blocked or otherwise failing to load? If you are running an old version of Ory Elements, please upgrade. For more information, please check your browser's developer console.",
+        "[@ory/elements-react] Unable to load Ory's WebAuthn script. Check the network tab of your browser's developer tools for a blocked or failed request to `/.well-known/ory/webauthn.js`, for example by a content security policy or an ad blocker. If you are running an old version of Ory Elements, upgrade `@ory/elements-react`.",
       )
     }
 
-    const fn = triggerToFunction(trigger)
+    const fn = windowTrigger(trigger)
     if (fn) {
       clearInterval(interval)
-      return fn()
+      invokeTrigger(trigger, fn)
     }
   }, ms)
   return
@@ -61,27 +129,46 @@ export function triggerToFunction(
   trigger:
     | UiNodeInputAttributesOnclickTriggerEnum
     | UiNodeInputAttributesOnloadTriggerEnum,
-) {
+): (() => void) | undefined {
+  const fn = windowTrigger(trigger)
+  if (!fn) {
+    return undefined
+  }
+  return () => {
+    if (trigger === passkeyLoginTrigger) {
+      passkeyLoginRequests++
+    }
+    invokeTrigger(trigger, fn)
+  }
+}
+
+function windowTrigger(
+  trigger:
+    | UiNodeInputAttributesOnclickTriggerEnum
+    | UiNodeInputAttributesOnloadTriggerEnum,
+): (() => unknown) | undefined {
   if (typeof window === "undefined") {
     console.debug(
-      "The Ory SDK is missing a required function: window is undefined.",
+      "[@ory/elements-react] The Ory SDK is missing a required function: window is undefined.",
     )
     return undefined
   }
 
   const typedWindow = window as { [key: string]: any } // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!(trigger in typedWindow) || !typedWindow[trigger]) {
-    console.debug(`The Ory SDK is missing a required function: ${trigger}.`)
+    console.debug(
+      `[@ory/elements-react] The Ory SDK is missing a required function: ${trigger}.`,
+    )
     return undefined
   }
   const triggerFn = typedWindow[trigger]
   if (typeof triggerFn !== "function") {
     console.debug(
-      `The Ory SDK is missing a required function: ${trigger}. It is not a function.`,
+      `[@ory/elements-react] The Ory SDK is missing a required function: ${trigger}. It is not a function.`,
     )
     return undefined
   }
-  return triggerFn as () => void
+  return triggerFn as () => unknown
 }
 
 type Entries<T> = {

@@ -1,11 +1,41 @@
 // Copyright © 2025 Ory Corp
 // SPDX-License-Identifier: Apache-2.0
 
-'use client';
-
 import { UiNode, UiNodeInputAttributes, UiText } from "@ory/client-fetch"
 import { uiTextToFormattedMessage } from "./i18n"
 import { useIntl } from "react-intl"
+import { isUiNodeInput } from "./utilFixSDKTypesHelper"
+
+/**
+ * Finds the identifier the flow carries, in any group. Second factor screens,
+ * for example, carry it in the `code` group.
+ *
+ * @param nodes - The flow's UI nodes.
+ * @returns The value of the first input node named `identifier` that has a
+ * non-empty value, or `undefined` when there is none.
+ */
+export function identifierFromUiNodes(nodes: UiNode[]): string | undefined {
+  for (const node of nodes) {
+    if (isUiNodeInput(node) && node.attributes.name === "identifier") {
+      const value = node.attributes.value
+      if (typeof value === "string" && value.length > 0) {
+        return value
+      }
+    }
+  }
+  return undefined
+}
+
+/**
+ * The label Ory puts on every button that resends a one-time code.
+ */
+export const resendCodeLabelId = 1070008
+
+/**
+ * The label Ory puts on the password settings button when the identity has no
+ * password.
+ */
+export const setPasswordLabelId = 1050026
 
 export function findScreenSelectionButton(
   nodes: UiNode[],

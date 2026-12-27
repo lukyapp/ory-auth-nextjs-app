@@ -173,11 +173,91 @@ function prefillIdentifierFromHint(
   }
 }
 
+const emailShape = /^[^\s@]+@[^\s@]+$/
+const phoneShape = /^\+[\d\s()-]+$/
+
+function isPhoneShaped(value: string): boolean {
+  const digits = value.replace(/\D/g, "").length
+  return phoneShape.test(value) && digits >= 7 && digits <= 15
+}
+
+/**
+ * Field names of the initial recovery address step, mapped to whether the
+ * field accepts a phone number in addition to an email address.
+ */
+const recoveryAddressFields: Record<string, { acceptsPhone: boolean }> = {
+  email: { acceptsPhone: false },
+  recovery_address: { acceptsPhone: true },
+}
+
+const editableInputTypes = ["text", "email"]
+
+/**
+ * Resolves which field of a recovery flow to pre-fill with the identifier the
+ * user last typed at login.
+ *
+ * Only an empty, editable address field is filled, and only with a value of a
+ * shape the field accepts. Usernames and other non-address identifiers never
+ * match.
+ *
+ * @param nodes - The UI nodes of the recovery flow.
+ * @param identifier - The identifier the user last typed, if any.
+ * @returns The field name and value to set, or `undefined` to leave the form untouched.
+ */
+export function resolveRecoveryPrefill(
+  nodes: UiNode[],
+  identifier: string | undefined,
+): { name: string; value: string } | undefined {
+  if (!identifier) {
+    return undefined
+  }
+  const isEmail = emailShape.test(identifier)
+  const isPhone = isPhoneShaped(identifier)
+  if (!isEmail && !isPhone) {
+    return undefined
+  }
+
+  for (const node of nodes) {
+    const attrs = node.attributes
+    if (!isUiNodeInputAttributes(attrs)) {
+      continue
+    }
+    if (
+      !Object.hasOwn(recoveryAddressFields, attrs.name) ||
+      !editableInputTypes.includes(attrs.type) ||
+      attrs.value
+    ) {
+      continue
+    }
+    if (isEmail || recoveryAddressFields[attrs.name].acceptsPhone) {
+      return { name: attrs.name, value: identifier }
+    }
+  }
+  return undefined
+}
+
+// Node names are attacker-influenced: Kratos echoes submitted trait keys back as
+// UI node names, so a name like `traits.__proto__.x` reaches unrollTrait. Walking
+// such a name would step the accumulator onto `Object.prototype` and persist the
+// write for the life of the shared SSR worker. See CWE-1321.
+const prototypePollutingKeys = new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
+])
+
 export function unrollTrait<T extends string, V>(
   input: { name: T; value: V },
   output: Partial<UnrollTrait<T, V>> = {},
 ): UnrollTrait<T, V> {
   const keys = input.name.split(".")
+
+  // Reject the whole name if any segment could climb onto Object.prototype.
+  // Skipping only the offending segment would silently alias a legitimate path
+  // (e.g. `traits.__proto__.email` -> `traits.email`), so drop the node entirely.
+  if (keys.some((key) => prototypePollutingKeys.has(key))) {
+    return output as UnrollTrait<T, V>
+  }
 
   // It's challenging to type this for deeply nested structures because the shape
   // of current changes dynamically as we navigate through levels.
@@ -186,8 +266,19 @@ export function unrollTrait<T extends string, V>(
   let current: any = output
   keys.forEach((key, index) => {
     if (!key) return
-    current = current[key] =
-      index === keys.length - 1 ? input.value : current[key] || {}
+    if (index === keys.length - 1) {
+      current = current[key] = input.value
+      return
+    }
+    // Only descend into an own object. Reusing `current[key]` unconditionally
+    // would follow an inherited member (e.g. `toString`) and write onto the
+    // shared prototype's object; a non-object own value is replaced instead.
+    const child = current[key]
+    const descend =
+      Object.hasOwn(current as object, key) &&
+      typeof child === "object" &&
+      child !== null
+    current = current[key] = descend ? child : {}
   })
 
   return output as UnrollTrait<T, V>
