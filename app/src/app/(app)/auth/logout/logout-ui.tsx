@@ -1,6 +1,6 @@
 'use client';
 
-import { OryClientConfiguration } from '@ory/elements-react';
+import { type OryClientConfiguration } from '@ory/elements-react';
 import { IntlProvider } from '@ory/elements-react/context';
 import { LogOut } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -24,8 +24,8 @@ type LogoutAction = {
 export function LogoutUi({
   autoSubmit,
   cancelAction,
-  displayName,
   config,
+  displayName,
   logoutAction,
 }: LogoutUiProps) {
   return (
@@ -52,10 +52,10 @@ function LogoutContent({
   const intl = useIntl();
 
   return (
-    <main className="fixed inset-0 min-h-screen overflow-y-auto overscroll-contain bg-white text-[#1f1f1f]">
+    <main className="min-h-dvh w-full bg-white text-[#1f1f1f]">
       {autoSubmit ? <AutoSubmitAction action={logoutAction} /> : null}
-      <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[33rem_1fr]">
-        <aside className="flex min-h-[32rem] flex-col bg-[#f3f3f3] px-8 py-8 sm:px-12 lg:min-h-screen lg:px-20 lg:py-20">
+      <div className="grid grid-cols-1 lg:min-h-dvh lg:grid-cols-[33rem_1fr]">
+        <aside className="flex flex-col bg-[#f3f3f3] px-8 py-8 sm:px-12 lg:min-h-dvh lg:px-20 lg:py-20">
           <div className="flex items-center gap-2 text-[1.05rem] font-semibold">
             <span className="grid h-6 w-6 place-items-center rounded-[4px] bg-[#1f1f1f]">
               <span className="h-2.5 w-2.5 rounded-[2px] bg-white" />
@@ -66,7 +66,7 @@ function LogoutContent({
             })}
           </div>
 
-          <div className="flex flex-1 flex-col justify-center py-12 lg:py-0">
+          <div className="flex flex-1 flex-col justify-center py-8 lg:py-0">
             <div className="mb-7 grid h-24 w-24 place-items-center rounded-[1.25rem] bg-[#dddddd] shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
               <LogOut className="h-12 w-12 stroke-[2.5]" aria-hidden="true" />
             </div>

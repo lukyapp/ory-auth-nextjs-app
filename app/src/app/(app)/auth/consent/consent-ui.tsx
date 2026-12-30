@@ -58,7 +58,7 @@ export const ConsentUi = ({
 
   if (!session) {
     return (
-      <div className="fixed inset-0 grid min-h-screen place-items-center bg-white text-neutral-500">
+      <div className="grid min-h-dvh place-items-center bg-white text-neutral-500">
         <Loader2
           className="h-6 w-6 animate-spin"
           // aria-label={intl.formatMessage({
@@ -73,8 +73,8 @@ export const ConsentUi = ({
   return (
     <ConsentContext.Provider
       value={{
-        accountName,
         acceptIntentToken,
+        accountName,
         clientName,
         policyUri: resolveHttpUrl(consentRequest.client?.policy_uri),
         rejectIntentToken,
@@ -107,9 +107,9 @@ function SquareCardRoot({ children }: PropsWithChildren) {
   const { accountName, clientName, policyUri } = useConsentContext();
 
   return (
-    <div className="fixed inset-0 min-h-screen overflow-y-auto overscroll-contain bg-white text-[#1f1f1f]">
-      <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[33rem_1fr]">
-        <aside className="flex min-h-[32rem] flex-col bg-[#f3f3f3] px-8 py-8 sm:px-12 lg:min-h-screen lg:px-20 lg:py-20">
+    <div className="min-h-dvh w-full bg-white text-[#1f1f1f]">
+      <div className="grid grid-cols-1 lg:min-h-dvh lg:grid-cols-[33rem_1fr]">
+        <aside className="flex flex-col bg-[#f3f3f3] px-8 py-8 sm:px-12 lg:min-h-dvh lg:px-20 lg:py-20">
           <div className="flex items-center gap-2 text-[1.05rem] font-semibold">
             <span className="grid h-6 w-6 place-items-center rounded-[4px] bg-[#1f1f1f]">
               <span className="h-2.5 w-2.5 rounded-[2px] bg-white" />
@@ -117,7 +117,7 @@ function SquareCardRoot({ children }: PropsWithChildren) {
             {clientName}
           </div>
 
-          <div className="flex flex-1 flex-col justify-center py-12 lg:py-0">
+          <div className="flex flex-1 flex-col justify-center py-8 lg:py-0">
             <div className="mb-7 grid h-24 w-24 place-items-center rounded-[1.25rem] bg-[#dddddd] shadow-[0_2px_8px_rgba(0,0,0,0.10)]">
               <Settings className="h-12 w-12 stroke-[2.5]" aria-hidden="true" />
             </div>
@@ -167,7 +167,7 @@ function SquareCardHeader() {
 
 function SquareCardContent({ children }: PropsWithChildren) {
   return (
-    <main className="flex items-center justify-center px-8 py-14 sm:px-12 lg:px-20">
+    <main className="flex items-center justify-center px-8 pt-14 pb-32 sm:px-12 lg:px-20 lg:pb-14">
       <section className="w-full max-w-[44.5rem]" aria-labelledby="consent-permissions-title">
         {children}
       </section>
@@ -243,7 +243,7 @@ function SquareFormGroup() {
         </p>
       </div>
 
-      <div className="mt-12 flex items-center justify-between gap-4">
+      <div className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 border-t border-[#e5e5e5] bg-white px-8 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] sm:px-12 lg:static lg:mt-12 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
         {sortActionNodes(actionNodes).map((node) => (
           <ConsentActionButton key={getNodeKey(node)} node={node} />
         ))}
