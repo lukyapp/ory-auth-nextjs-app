@@ -79,14 +79,6 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: workspaceRoot,
   poweredByHeader: false,
-  turbopack: {
-    rules: {
-      '*.svg': {
-        as: '*.js',
-        loaders: ['@svgr/webpack'],
-      },
-    },
-  },
 };
 
 export default nextConfig;
