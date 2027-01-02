@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.1.0",
-    "@ory/client-fetch": "1.22.65",
+    "@ory/client-fetch": "1.22.66",
     "@ory/elements-react": "1.5.0",
     "@ory/nextjs": "1.1.0",
     "@radix-ui/react-dropdown-menu": "2.1.14",

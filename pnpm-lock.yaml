@@ -27,8 +27,8 @@ importers:
         specifier: ^1.1.0
         version: 1.5.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@ory/client-fetch':
-        specifier: 1.22.65
-        version: 1.22.65
+        specifier: 1.22.66
+        version: 1.22.66
       '@ory/elements-react':
         specifier: 1.5.0
         version: 1.5.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3)
@@ -694,8 +694,8 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@ory/client-fetch@1.22.65':
-    resolution: {integrity: sha512-m80Vkb+3CGLdPmLMf9iTmIH5vIxMzL7GZkCgrd6YjDtBsUmUWwgyWEqqojrsXOS6rOfQRoOjz4f3VzHKyvd3/A==}
+  '@ory/client-fetch@1.22.66':
+    resolution: {integrity: sha512-teGEdSeVL7RwNPFNfl5hZM/f54B9pnXUt18pK8y3Zoj2PPbkbQSXV5cBhPK1wR8IAiImc22GtdWNGeRSQ2qQxA==}
 
   '@ory/elements-react@1.5.0':
     resolution: {integrity: sha512-+9Sjt4QRMR8hJhepaFV9MEH2bL7FMgEjVSzjSJQkSZD9VDJC48Xt08x+SCONGw+lmztRpXtcm75Jy6y32BMlqg==}
@@ -3383,12 +3383,12 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@ory/client-fetch@1.22.65': {}
+  '@ory/client-fetch@1.22.66': {}
 
   '@ory/elements-react@1.5.0(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(typescript@5.9.3)':
     dependencies:
       '@marsidev/react-turnstile': 1.5.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@ory/client-fetch': 1.22.65
+      '@ory/client-fetch': 1.22.66
       '@radix-ui/react-dropdown-menu': 2.1.14(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-password-toggle-field': 0.1.3(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-switch': 1.2.4(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -3409,14 +3409,14 @@ snapshots:
 
   '@ory/nextjs@1.1.0(next@16.5.3(@babel/core@7.29.7)(@types/node@24.19.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)':
     dependencies:
-      '@ory/client-fetch': 1.22.65
+      '@ory/client-fetch': 1.22.66
       '@ory/ssr': 1.1.0
       next: 16.5.3(@babel/core@7.29.7)(@types/node@24.19.5)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       react: 19.2.7
 
   '@ory/ssr@1.1.0':
     dependencies:
-      '@ory/client-fetch': 1.22.65
+      '@ory/client-fetch': 1.22.66
       cookie: 1.1.1
       psl: 1.15.0
       set-cookie-parser: 2.7.2
