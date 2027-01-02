@@ -20,7 +20,7 @@ A Next.js authentication application that acts as both:
 - **Frontend Framework**: Next.js (App Router)
 - **Authentication**: Ory Identity Platform
 - **Styling**: Tailwind CSS with shadcn/ui components
-- **UI Components**: Radix UI, Lucide Icons, Hero Icons
+- **UI Components**: Radix UI, Lucide Icons
 - **Form Handling**: React Hook Form with Zod validation
 - **Internationalization**: react-intl
 - **Type Safety**: TypeScript
