@@ -10,6 +10,7 @@
     "lint": "pnpm --filter app lint",
     "prettier": "pnpm recursive --if-present run prettier",
     "start": "pnpm --filter app start",
+    "test": "pnpm --filter app test",
     "typecheck": "pnpm --filter app typecheck"
   },
   "pnpm": {

@@ -1,10 +1,10 @@
 'use client';
 
-import { type OryClientConfiguration } from '@ory/elements-react';
-import { IntlProvider } from '@ory/elements-react/context';
+import { getPortalIntlConfig } from '@/lib/ory/portal-intl';
+import type { OryClientConfiguration } from '@ory/elements-react';
 import { LogOut } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { useIntl } from 'react-intl';
+import { IntlProvider, useIntl } from 'react-intl';
 
 type LogoutUiProps = {
   autoSubmit?: boolean;
@@ -29,10 +29,7 @@ export function LogoutUi({
   logoutAction,
 }: LogoutUiProps) {
   return (
-    <IntlProvider
-      locale={config.intl?.locale ?? 'en'}
-      customTranslations={config.intl?.customTranslations}
-    >
+    <IntlProvider {...getPortalIntlConfig(config.intl)}>
       <LogoutContent
         autoSubmit={autoSubmit}
         cancelAction={cancelAction}
@@ -52,7 +49,7 @@ function LogoutContent({
   const intl = useIntl();
 
   return (
-    <main className="min-h-dvh w-full bg-white text-[#1f1f1f]">
+    <main lang={intl.locale} className="min-h-dvh w-full bg-white text-[#1f1f1f]">
       {autoSubmit ? <AutoSubmitAction action={logoutAction} /> : null}
       <div className="grid grid-cols-1 lg:min-h-dvh lg:grid-cols-[33rem_1fr]">
         <aside className="flex flex-col bg-[#f3f3f3] px-8 py-8 sm:px-12 lg:min-h-dvh lg:px-20 lg:py-20">

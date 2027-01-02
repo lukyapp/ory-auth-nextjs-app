@@ -1,9 +1,8 @@
-/* eslint-disable import/order */
 'use client';
 
+import { getPortalIntlConfig } from '@/lib/ory/portal-intl';
 import type { OryClientConfiguration } from '@ory/elements-react';
 import { SessionProvider } from '@ory/elements-react/client';
-import { IntlProvider } from '@ory/elements-react/context';
 import {
   BadgeCheck,
   ChevronRight,
@@ -15,7 +14,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useIntl } from 'react-intl';
+import { IntlProvider, useIntl } from 'react-intl';
 
 type HomeUiProps = {
   config: OryClientConfiguration;
@@ -26,10 +25,7 @@ type HomeUiProps = {
 
 export function HomeUi({ config, displayName, picture, session }: HomeUiProps) {
   return (
-    <IntlProvider
-      locale={config.intl?.locale ?? 'en'}
-      customTranslations={config.intl?.customTranslations}
-    >
+    <IntlProvider {...getPortalIntlConfig(config.intl)}>
       <SessionProvider session={session}>
         <HomeContent displayName={displayName} picture={picture} signedIn={Boolean(session)} />
       </SessionProvider>
@@ -49,7 +45,10 @@ function HomeContent({
   const intl = useIntl();
 
   return (
-    <main className="fixed inset-0 min-h-screen overflow-y-auto overscroll-contain bg-white text-[#1f1f1f]">
+    <main
+      lang={intl.locale}
+      className="fixed inset-0 min-h-screen overflow-y-auto overscroll-contain bg-white text-[#1f1f1f]"
+    >
       <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[33rem_1fr]">
         <aside className="flex min-h-[32rem] flex-col bg-[#f3f3f3] px-8 py-8 sm:px-12 lg:min-h-screen lg:px-20 lg:py-20">
           <div className="flex items-center gap-2 text-[1.05rem] font-semibold">

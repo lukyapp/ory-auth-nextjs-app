@@ -10,7 +10,7 @@ A Next.js authentication application that acts as both:
 - **Secure Authentication** - Powered by Ory Identity Platform
 - **Modern UI** - Built with Radix UI and Tailwind CSS
 - **Full User Management** - Registration, login, password recovery, and email verification
-- **Multi-language Support** - Internationalization with next-intl
+- **Multi-language Support** - Internationalization with Ory Elements and react-intl
 - **Form Handling** - Robust form management with react-hook-form and Zod validation
 - **Responsive Design** - Works seamlessly on all devices
 - **Developer Experience** - TypeScript, ESLint, and Prettier configured
@@ -22,9 +22,9 @@ A Next.js authentication application that acts as both:
 - **Styling**: Tailwind CSS with shadcn/ui components
 - **UI Components**: Radix UI, Lucide Icons, Hero Icons
 - **Form Handling**: React Hook Form with Zod validation
-- **Internationalization**: next-intl
+- **Internationalization**: react-intl
 - **Type Safety**: TypeScript
-- **Testing**: React Testing Library
+- **Testing**: Node.js test runner
 - **Package Manager**: pnpm
 
 ## Custom account chooser and logout flows
@@ -123,8 +123,8 @@ must never be treated as authentication credentials or authorization evidence.
 
 ### Prerequisites
 
-- Node.js 18+
-- pnpm
+- Node.js 24 (see `.nvmrc`)
+- pnpm 10.25.0
 - a running Ory Kratos instance
 - a running Ory Hydra instance
 
@@ -165,16 +165,16 @@ must never be treated as authentication credentials or authorization evidence.
 ```
 app/
 ├── package.json              # Next.js application package
-├── src/
-│   ├── app/
-│   │   ├── api/              # API routes
-│   │   └── (app)/auth/       # Authentication pages
-│   └── lib/ory/              # App-specific Ory configuration and locale glue
-packages/
-├── ory-elements-react/       # Local copy of @ory/elements-react
-├── ory-nextjs/               # Local copy of @ory/nextjs
-└── ory-sdk/                  # Local server-side Ory SDK adapter package
+└── src/
+    ├── app/
+    │   ├── api/              # API routes
+    │   └── (app)/auth/       # Authentication pages
+    └── lib/ory/              # Ory configuration, translations and server-only Hydra client
 ```
+
+The app installs `@ory/elements-react`, `@ory/nextjs` and `@ory/client-fetch` from npm.
+`@ory/nextjs` brings in `@ory/ssr` automatically. Keep the pinned versions in
+`app/package.json` and the root `pnpm-lock.yaml` in sync when upgrading.
 
 ## 🔍 Usage
 
@@ -184,6 +184,7 @@ packages/
 - `pnpm build` - Build for production
 - `pnpm start` - Start production server
 - `pnpm lint` - Run ESLint
+- `pnpm test` - Run the application tests
 - `pnpm typecheck` - Run TypeScript type checking
 
 Root scripts delegate to the `app` workspace package. You can also run commands explicitly with

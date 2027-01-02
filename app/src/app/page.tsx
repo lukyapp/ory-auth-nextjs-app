@@ -1,7 +1,6 @@
-/* eslint-disable import/order */
 import { createOryConfig } from '@/lib/ory/ory.config';
 import { resolveOryLocale } from '@/lib/ory/resolve-ory-locale';
-import { getServerSession } from '@ory/nextjs/app';
+import { getServerSession, type OryPageParams } from '@ory/nextjs/app';
 import { Metadata } from 'next';
 import { HomeUi } from './home-ui';
 
@@ -9,8 +8,8 @@ export const metadata: Metadata = {
   title: 'Account',
 };
 
-export default async function HomePage() {
-  const locale = await resolveOryLocale();
+export default async function HomePage({ searchParams }: OryPageParams) {
+  const locale = await resolveOryLocale({ searchParams: await searchParams });
   const oryConfig = createOryConfig(locale);
   const session = await getServerSession();
   const traits =

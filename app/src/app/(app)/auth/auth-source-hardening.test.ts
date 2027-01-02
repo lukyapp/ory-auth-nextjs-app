@@ -10,6 +10,7 @@ function source(relativePath: string) {
 
 test('Hydra helpers are server-only modules and are not Server Actions', () => {
   for (const file of [
+    '../../../lib/ory/hydra.ts',
     'login/acceptLoginRequest.ts',
     'login/getLoginRequest.ts',
     'consent/acceptConsentRequest.ts',

@@ -19,8 +19,16 @@ const plugin = {
     'import/order': [
       'error',
       {
-        groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index', 'object', 'type'],
-        'newlines-between': 'always',
+        // Keep alias and package imports together as sorted by Prettier.
+        groups: [
+          'builtin',
+          ['external', 'internal', 'type'],
+          'parent',
+          'sibling',
+          'index',
+          'object',
+        ],
+        'newlines-between': 'never',
         alphabetize: {
           order: 'asc',
           caseInsensitive: true,

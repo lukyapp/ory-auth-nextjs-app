@@ -1,5 +1,5 @@
 import 'server-only';
-import { getOAuth2ApiFetchClient } from '@ory/sdk/server';
+import { getOAuth2ApiFetchClient } from '@/lib/ory/hydra';
 import { createHydraFlowError } from '../hydra-flow-error';
 
 export async function rejectConsentRequest(challenge: string) {

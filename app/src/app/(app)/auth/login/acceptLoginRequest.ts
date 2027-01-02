@@ -1,6 +1,6 @@
 import 'server-only';
+import { getOAuth2ApiFetchClient } from '@/lib/ory/hydra';
 import { getServerSession } from '@ory/nextjs/app';
-import { getOAuth2ApiFetchClient } from '@ory/sdk/server';
 import { createHydraFlowError, HydraFlowError } from '../hydra-flow-error';
 import { getVerifiedEmailStatus } from '../verified-address';
 import { getLoginRequest } from './getLoginRequest';

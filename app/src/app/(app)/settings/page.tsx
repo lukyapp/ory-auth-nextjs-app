@@ -1,4 +1,3 @@
-/* eslint-disable import/order */
 import { createOryConfig } from '@/lib/ory/ory.config';
 import { resolveOryLocale } from '@/lib/ory/resolve-ory-locale';
 import { getServerSession, getSettingsFlow, OryPageParams } from '@ory/nextjs/app';

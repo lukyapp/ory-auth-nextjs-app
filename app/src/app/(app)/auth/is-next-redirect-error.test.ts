@@ -1,17 +1,19 @@
-import { isNextRedirectError } from './is-next-redirect-error';
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { isNextRedirectError } from './is-next-redirect-error.ts';
 
 describe('isNextRedirectError', () => {
   it('returns true when the error message is NEXT_REDIRECT', () => {
-    expect(isNextRedirectError({ message: 'NEXT_REDIRECT' })).toBe(true);
+    assert.equal(isNextRedirectError({ message: 'NEXT_REDIRECT' }), true);
   });
 
   it('returns true when the digest starts with NEXT_REDIRECT', () => {
-    expect(isNextRedirectError({ digest: 'NEXT_REDIRECT;replace;/dashboard' })).toBe(true);
+    assert.equal(isNextRedirectError({ digest: 'NEXT_REDIRECT;replace;/dashboard' }), true);
   });
 
   it('returns false for non redirect errors', () => {
-    expect(isNextRedirectError(new Error('Boom'))).toBe(false);
-    expect(isNextRedirectError(null)).toBe(false);
-    expect(isNextRedirectError({ digest: 'SOMETHING_ELSE' })).toBe(false);
+    assert.equal(isNextRedirectError(new Error('Boom')), false);
+    assert.equal(isNextRedirectError(null), false);
+    assert.equal(isNextRedirectError({ digest: 'SOMETHING_ELSE' }), false);
   });
 });

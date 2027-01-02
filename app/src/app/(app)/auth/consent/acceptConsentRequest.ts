@@ -1,7 +1,7 @@
 import 'server-only';
+import { getOAuth2ApiFetchClient } from '@/lib/ory/hydra';
 import type { AcceptOAuth2ConsentRequestSession } from '@ory/client-fetch';
 import { getServerSession } from '@ory/nextjs/app';
-import { getOAuth2ApiFetchClient } from '@ory/sdk/server';
 import { serializeAccountHistory } from '../account-history';
 import { createHydraFlowError, HydraFlowError } from '../hydra-flow-error';
 import { getConsentRequest } from './getConsentRequest';
