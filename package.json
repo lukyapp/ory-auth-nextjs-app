@@ -1,7 +1,7 @@
 {
   "name": "ory-auth-nextjs-workspace",
   "private": true,
-  "packageManager": "pnpm@10.25.0",
+  "packageManager": "pnpm@10.34.11",
   "scripts": {
     "build": "pnpm --filter app build",
     "dev": "pnpm --filter app dev",

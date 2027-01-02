@@ -124,7 +124,7 @@ must never be treated as authentication credentials or authorization evidence.
 ### Prerequisites
 
 - Node.js 24 (see `.nvmrc`)
-- pnpm 10.25.0
+- pnpm 10.34.11
 - a running Ory Kratos instance
 - a running Ory Hydra instance
 
